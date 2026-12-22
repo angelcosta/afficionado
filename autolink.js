@@ -3,20 +3,50 @@
 
   var currentScript = typeof document !== 'undefined' ? document.currentScript : null;
 
-  function getAttr(name, fallback) {
-    if (!currentScript) return fallback;
-    var val = currentScript.getAttribute(name);
-    return val !== null ? val : fallback;
+  function readScriptAttr(name) {
+    if (!currentScript) return null;
+    return currentScript.getAttribute(name);
   }
 
-  var CONFIG = {
-    src: getAttr('data-src', '/links.txt'),
-    target: getAttr('data-target', '_blank'),
-    rel: getAttr('data-rel', 'sponsored noopener noreferrer'),
-    once: getAttr('data-once', 'true').toLowerCase() !== 'false',
-    rootSelector: getAttr('data-root', ''),
-    linkClass: getAttr('data-class', 'autolink'),
-    observe: getAttr('data-observe', 'true').toLowerCase() !== 'false',
+  function parseBool(val, fallback) {
+    if (val === null || val === undefined || val === '') return fallback;
+    var s = String(val).trim().toLowerCase();
+    if (s === 'false' || s === '0' || s === 'no' || s === 'off') return false;
+    if (s === 'true' || s === '1' || s === 'yes' || s === 'on') return true;
+    return fallback;
+  }
+
+  function parseOptionalValue(val) {
+    var s = String(val || '').trim();
+    if (!s || s.toLowerCase() === 'none') return '';
+    return s;
+  }
+
+  var DEFAULTS = {
+    src: '/links.txt',
+    target: '_blank',
+    rel: 'sponsored noopener noreferrer',
+    once: true,
+    oncePerUrl: true,
+    rootSelector: '',
+    excludeSelector: '',
+    linkClass: 'autolink',
+    observe: true,
+  };
+
+  // Explicit <script data-*> overrides (null means "not specified on script tag")
+  var SCRIPT_OVERRIDES = {
+    src: readScriptAttr('data-src'),
+    target: readScriptAttr('data-target'),
+    rel: readScriptAttr('data-rel'),
+    once: readScriptAttr('data-once'),
+    oncePerUrl: readScriptAttr('data-once-per-url'),
+    rootSelector: readScriptAttr('data-include') !== null
+      ? readScriptAttr('data-include')
+      : readScriptAttr('data-root'),
+    excludeSelector: readScriptAttr('data-exclude'),
+    linkClass: readScriptAttr('data-class'),
+    observe: readScriptAttr('data-observe'),
   };
 
   var EXCLUDED_TAGS = {
@@ -100,35 +130,75 @@
     }
   }
 
-  function parseLinksFile(text, baseHref) {
+  function parseLinksFileWithSettings(text, baseHref) {
     var lines = String(text || '').split(/\r?\n/);
     var seen = Object.create(null);
     var entries = [];
+    var settings = {};
 
     for (var i = 0; i < lines.length; i++) {
       var line = lines[i].trim();
       if (!line || line.charAt(0) === '#') continue;
 
-      var match = line.match(/^(.+?)\s*,\s*((?:https?:\/\/|\/)\S.*)$/i);
+      // Optional @directive settings (e.g. @include p, li | @exclude span, .sidebar)
+      if (line.charAt(0) === '@') {
+        var dirMatch = line.match(/^@([a-z-]+)(?:\s*[:=]\s*|\s+)(.*)$/i);
+        if (dirMatch) {
+          var dirName = dirMatch[1].toLowerCase();
+          var dirVal = dirMatch[2].trim();
+          if (dirName === 'include' || dirName === 'root') {
+            settings.rootSelector = parseOptionalValue(dirVal);
+          } else if (dirName === 'exclude') {
+            settings.excludeSelector = parseOptionalValue(dirVal);
+          } else if (dirName === 'class') {
+            settings.linkClass = parseOptionalValue(dirVal);
+          } else if (dirName === 'target') {
+            settings.target = parseOptionalValue(dirVal);
+          } else if (dirName === 'rel') {
+            settings.rel = parseOptionalValue(dirVal);
+          } else if (dirName === 'once') {
+            settings.once = parseBool(dirVal, DEFAULTS.once);
+          } else if (dirName === 'once-per-url') {
+            settings.oncePerUrl = parseBool(dirVal, DEFAULTS.oncePerUrl);
+          } else if (dirName === 'observe') {
+            settings.observe = parseBool(dirVal, DEFAULTS.observe);
+          }
+        }
+        continue;
+      }
+
+      // Support one or multiple keywords before the URL:
+      //   keyword1, https://example.com
+      //   keyword1, keyword2, https://example.com
+      //   keyword1 | keyword2, https://example.com
+      var match = line.match(/^(.+)\s*,\s*((?:https?:\/\/|\/)\S*)$/i);
       if (!match) continue;
 
-      var keyword = match[1].replace(/\s+/g, ' ').trim();
+      var rawKeywords = match[1];
       var rawUrl = match[2].trim();
-      if (!keyword || !rawUrl) continue;
+      if (!rawKeywords || !rawUrl) continue;
 
       var safeUrl = normalizeUrl(rawUrl, baseHref);
       if (!safeUrl) continue;
 
-      var key = normalizeKeyword(keyword);
-      if (seen[key]) continue;
-      seen[key] = true;
+      var canonical = canonicalPageUrl(safeUrl);
+      var keywordList = rawKeywords.split(/[,|]/);
 
-      entries.push({
-        keyword: keyword,
-        key: key,
-        url: safeUrl,
-        canonicalUrl: canonicalPageUrl(safeUrl),
-      });
+      for (var k = 0; k < keywordList.length; k++) {
+        var keyword = keywordList[k].replace(/\s+/g, ' ').trim();
+        if (!keyword) continue;
+
+        var key = normalizeKeyword(keyword);
+        if (seen[key]) continue;
+        seen[key] = true;
+
+        entries.push({
+          keyword: keyword,
+          key: key,
+          url: safeUrl,
+          canonicalUrl: canonical,
+        });
+      }
     }
 
     // Match longer phrases before shorter substrings (e.g. "cloud hosting" before "cloud")
@@ -136,7 +206,57 @@
       return b.keyword.length - a.keyword.length;
     });
 
-    return entries;
+    return {
+      entries: entries,
+      settings: settings,
+    };
+  }
+
+  function parseLinksFile(text, baseHref) {
+    return parseLinksFileWithSettings(text, baseHref).entries;
+  }
+
+  function resolveConfig(fileSettings, scriptOverrides) {
+    var fs = fileSettings || {};
+    var so = scriptOverrides || {};
+
+    var once = so.once !== null && so.once !== undefined
+      ? parseBool(so.once, DEFAULTS.once)
+      : (fs.once !== undefined ? fs.once : DEFAULTS.once);
+
+    var oncePerUrl;
+    if (so.oncePerUrl !== null && so.oncePerUrl !== undefined) {
+      oncePerUrl = parseBool(so.oncePerUrl, once);
+    } else if (fs.oncePerUrl !== undefined) {
+      oncePerUrl = fs.oncePerUrl;
+    } else {
+      // Follow `once` by default so `@once false` allows multiple links per URL unless overridden
+      oncePerUrl = once;
+    }
+
+    return {
+      src: so.src !== null && so.src !== undefined ? so.src : DEFAULTS.src,
+      target: so.target !== null && so.target !== undefined
+        ? parseOptionalValue(so.target)
+        : (fs.target !== undefined ? fs.target : DEFAULTS.target),
+      rel: so.rel !== null && so.rel !== undefined
+        ? parseOptionalValue(so.rel)
+        : (fs.rel !== undefined ? fs.rel : DEFAULTS.rel),
+      once: once,
+      oncePerUrl: oncePerUrl,
+      rootSelector: so.rootSelector !== null && so.rootSelector !== undefined
+        ? parseOptionalValue(so.rootSelector)
+        : (fs.rootSelector !== undefined ? fs.rootSelector : DEFAULTS.rootSelector),
+      excludeSelector: so.excludeSelector !== null && so.excludeSelector !== undefined
+        ? parseOptionalValue(so.excludeSelector)
+        : (fs.excludeSelector !== undefined ? fs.excludeSelector : DEFAULTS.excludeSelector),
+      linkClass: so.linkClass !== null && so.linkClass !== undefined
+        ? parseOptionalValue(so.linkClass)
+        : (fs.linkClass !== undefined ? fs.linkClass : DEFAULTS.linkClass),
+      observe: so.observe !== null && so.observe !== undefined
+        ? parseBool(so.observe, DEFAULTS.observe)
+        : (fs.observe !== undefined ? fs.observe : DEFAULTS.observe),
+    };
   }
 
   function buildMatcher(entries) {
@@ -164,7 +284,16 @@
     return true;
   }
 
-  function isExcludedElement(el) {
+  function matchesSelector(el, selector) {
+    if (!selector || !el || typeof el.matches !== 'function') return false;
+    try {
+      return el.matches(selector);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isExcludedElement(el, excludeSelector) {
     if (!el || el.nodeType !== 1) return false;
     if (EXCLUDED_TAGS[el.tagName]) return true;
     if (el.isContentEditable || el.getAttribute('contenteditable') === 'true') return true;
@@ -172,27 +301,32 @@
     if (el.classList && el.classList.contains('no-autolink')) return true;
     var role = el.getAttribute('role');
     if (role && EXCLUDED_ROLES[role.toLowerCase()]) return true;
+    if (excludeSelector && matchesSelector(el, excludeSelector)) return true;
     return false;
   }
 
-  function hasExcludedAncestor(node) {
+  function hasExcludedAncestor(node, excludeSelector) {
     var parent = node.nodeType === 1 ? node : node.parentElement;
     while (parent) {
-      if (isExcludedElement(parent)) return true;
+      if (isExcludedElement(parent, excludeSelector)) return true;
       parent = parent.parentElement;
     }
     return false;
   }
 
-  function collectTextNodes(node, out) {
+  function collectTextNodes(node, out, seenNodes, excludeSelector) {
     if (!node) return;
     if (node.nodeType === 1) {
-      if (isExcludedElement(node)) return;
+      if (isExcludedElement(node, excludeSelector)) return;
       for (var child = node.firstChild; child; child = child.nextSibling) {
-        collectTextNodes(child, out);
+        collectTextNodes(child, out, seenNodes, excludeSelector);
       }
     } else if (node.nodeType === 3) {
       if (node.nodeValue && node.nodeValue.trim()) {
+        if (seenNodes) {
+          if (seenNodes.has(node)) return;
+          seenNodes.add(node);
+        }
         out.push(node);
       }
     }
@@ -215,9 +349,12 @@
     return a;
   }
 
-  function processTextNode(textNode, matcher, linkedKeys, currentCanonicalUrl, config) {
+  function processTextNode(textNode, matcher, state, currentCanonicalUrl, config) {
     var text = textNode.nodeValue;
     if (!text) return false;
+
+    var linkedKeys = state.keys || state;
+    var linkedUrls = state.urls || Object.create(null);
 
     var regex = matcher.regex;
     regex.lastIndex = 0;
@@ -247,8 +384,16 @@
         continue;
       }
 
+      if (config.oncePerUrl && linkedUrls[entry.canonicalUrl]) {
+        continue;
+      }
+
       if (config.once) {
         linkedKeys[key] = true;
+      }
+
+      if (config.oncePerUrl) {
+        linkedUrls[entry.canonicalUrl] = true;
       }
 
       replacements.push({
@@ -284,30 +429,38 @@
 
   function getRoots(doc, selector) {
     if (selector) {
-      var found = doc.querySelectorAll(selector);
-      return found.length ? Array.prototype.slice.call(found) : [];
+      try {
+        var found = doc.querySelectorAll(selector);
+        return found.length ? Array.prototype.slice.call(found) : [];
+      } catch (_) {
+        return [];
+      }
     }
     return doc.body ? [doc.body] : [];
   }
 
-  function runOnNodes(nodes, matcher, linkedKeys, currentCanonicalUrl, config) {
+  function runOnNodes(nodes, matcher, state, currentCanonicalUrl, config) {
     var textNodes = [];
+    var seenNodes = typeof Set !== 'undefined' ? new Set() : null;
+    var excludeSelector = config.excludeSelector || '';
+
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
       if (!node || !node.isConnected) continue;
-      if (hasExcludedAncestor(node)) continue;
-      collectTextNodes(node, textNodes);
+      if (hasExcludedAncestor(node, excludeSelector)) continue;
+      collectTextNodes(node, textNodes, seenNodes, excludeSelector);
     }
 
     for (var j = 0; j < textNodes.length; j++) {
-      processTextNode(textNodes[j], matcher, linkedKeys, currentCanonicalUrl, config);
+      processTextNode(textNodes[j], matcher, state, currentCanonicalUrl, config);
     }
   }
 
   function init() {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
-    var fetchUrl = normalizeUrl(CONFIG.src, window.location.href);
+    var src = SCRIPT_OVERRIDES.src !== null ? SCRIPT_OVERRIDES.src : DEFAULTS.src;
+    var fetchUrl = normalizeUrl(src, window.location.href);
     if (!fetchUrl) return;
 
     fetch(fetchUrl)
@@ -316,11 +469,12 @@
         return res.text();
       })
       .then(function (text) {
-        var entries = parseLinksFile(text, window.location.href);
-        var matcher = buildMatcher(entries);
+        var parsed = parseLinksFileWithSettings(text, window.location.href);
+        var matcher = buildMatcher(parsed.entries);
         if (!matcher) return;
 
-        var linkedKeys = Object.create(null);
+        var config = resolveConfig(parsed.settings, SCRIPT_OVERRIDES);
+        var state = { keys: Object.create(null), urls: Object.create(null) };
         var lastHref = window.location.href;
         var currentCanonical = canonicalPageUrl(lastHref);
         var isMutating = false;
@@ -329,13 +483,13 @@
           if (window.location.href !== lastHref) {
             lastHref = window.location.href;
             currentCanonical = canonicalPageUrl(lastHref);
-            linkedKeys = Object.create(null);
+            state = { keys: Object.create(null), urls: Object.create(null) };
           }
 
           isMutating = true;
           try {
-            var nodes = targetNodes || getRoots(document, CONFIG.rootSelector);
-            runOnNodes(nodes, matcher, linkedKeys, currentCanonical, CONFIG);
+            var nodes = targetNodes || getRoots(document, config.rootSelector);
+            runOnNodes(nodes, matcher, state, currentCanonical, config);
           } finally {
             isMutating = false;
           }
@@ -344,7 +498,7 @@
         function start() {
           applyToRoots();
 
-          if (CONFIG.observe && typeof MutationObserver !== 'undefined' && document.body) {
+          if (config.observe && typeof MutationObserver !== 'undefined' && document.body) {
             var pending = [];
             var timer = null;
 
@@ -368,7 +522,7 @@
                 pending = [];
                 timer = null;
 
-                if (CONFIG.rootSelector) {
+                if (config.rootSelector) {
                   applyToRoots();
                 } else {
                   applyToRoots(batch);
@@ -391,7 +545,7 @@
       })
       .catch(function (err) {
         if (typeof console !== 'undefined' && console.warn) {
-          console.warn('[autolink] Could not load ' + CONFIG.src + ':', err.message || err);
+          console.warn('[autolink] Could not load ' + src + ':', err.message || err);
         }
       });
   }
@@ -400,6 +554,8 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       parseLinksFile: parseLinksFile,
+      parseLinksFileWithSettings: parseLinksFileWithSettings,
+      resolveConfig: resolveConfig,
       buildMatcher: buildMatcher,
       isWordBoundary: isWordBoundary,
       processTextNode: processTextNode,
