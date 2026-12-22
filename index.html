@@ -187,12 +187,13 @@
 <span class="text-ink-400">&lt;!-- Reads /links.txt from your root automatically. --&gt;</span><span class="cursor text-gold-400">▌</span></pre>
           <!-- Code: /links.txt -->
           <pre id="snippet-txt"
-            class="hidden font-mono text-sm p-6 leading-relaxed overflow-x-auto"><span class="text-ink-400"># Upload to https://yoursite.com/links.txt</span>
-<span class="text-white">keyword1,</span> <span class="text-green-300">https://example.com</span>
-<span class="text-white">keyword2,</span> <span class="text-green-300">https://anothersite.com</span>
-<span class="text-white">WordPress hosting,</span> <span class="text-green-300">https://example.com/wp</span>
+            class="hidden font-mono text-sm p-6 leading-relaxed overflow-x-auto"><span class="text-ink-400"># Optional settings (smart defaults if omitted)</span>
+<span class="text-blue-300">@exclude</span> <span class="text-gold-400">span.badge, .sidebar</span>
+<span class="text-blue-300">@class</span> <span class="text-gold-400">autolink</span>
 
-<span class="text-ink-400"># First body mention becomes a sponsored link.</span><span class="cursor text-gold-400">▌</span></pre>
+<span class="text-ink-400"># One or multiple keywords per URL</span>
+<span class="text-white">keyword1,</span> <span class="text-green-300">https://example.com</span>
+<span class="text-white">WordPress hosting, WP hosting,</span> <span class="text-green-300">https://example.com/wp</span><span class="cursor text-gold-400">▌</span></pre>
         </div>
         <!-- Floating badge -->
         <div
@@ -239,9 +240,9 @@
           </div>
           <h3 class="font-display font-semibold text-lg text-ink-900 mb-2">Create <code
               class="bg-ink-100 px-1.5 py-0.5 rounded text-sm font-mono">/links.txt</code></h3>
-          <p class="text-ink-500 text-sm leading-relaxed">Upload a plain text file to your site root with one
-            <code class="bg-ink-100 px-1 rounded text-xs font-mono">keyword, https://url</code> pair per line. Lines
-            starting with <code class="bg-ink-100 px-1 rounded text-xs font-mono">#</code> are ignored.</p>
+          <p class="text-ink-500 text-sm leading-relaxed">Upload a plain text file to your site root (or any
+            CORS-enabled URL via <code class="bg-ink-100 px-1 rounded text-xs font-mono">data-src</code>) with one or
+            more keywords per line: <code class="bg-ink-100 px-1 rounded text-xs font-mono">kw1, kw2, https://url</code>.</p>
         </div>
 
         <!-- Step 2 -->
@@ -254,8 +255,8 @@
           <h3 class="font-display font-semibold text-lg text-ink-900 mb-2">Paste one script tag</h3>
           <p class="text-ink-500 text-sm leading-relaxed">Add the single <code
               class="bg-ink-100 px-1 rounded text-xs font-mono">&lt;script&gt;</code> tag from
-            <code class="bg-ink-100 px-1 rounded text-xs font-mono">afficionado.app</code> to your site's HTML — any
-            page, any platform, zero dependencies.</p>
+            <code class="bg-ink-100 px-1 rounded text-xs font-mono">afficionado.app</code> to your site's HTML once —
+            then manage everything from <code class="bg-ink-100 px-1 rounded text-xs font-mono">links.txt</code>.</p>
         </div>
 
         <!-- Step 3 -->
@@ -266,28 +267,38 @@
             </svg>
           </div>
           <h3 class="font-display font-semibold text-lg text-ink-900 mb-2">Links convert automatically</h3>
-          <p class="text-ink-500 text-sm leading-relaxed">The first mention of each keyword in your body text becomes a
-            <code class="bg-ink-100 px-1 rounded text-xs font-mono">target="_blank"</code> link with
-            <code class="bg-ink-100 px-1 rounded text-xs font-mono">rel="sponsored"</code> automatically.</p>
+          <p class="text-ink-500 text-sm leading-relaxed">The first match per keyword and URL in body text becomes a
+            <code class="bg-ink-100 px-1 rounded text-xs font-mono">.autolink</code> anchor with
+            <code class="bg-ink-100 px-1 rounded text-xs font-mono">target="_blank"</code> and
+            <code class="bg-ink-100 px-1 rounded text-xs font-mono">rel="sponsored"</code>.</p>
         </div>
 
       </div>
 
-      <!-- Optional attributes callout -->
+      <!-- Optional configuration callout -->
       <div class="mt-14 bg-ink-50 border border-ink-200 rounded-xl p-6 reveal">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+          <div class="max-w-sm">
             <p class="text-xs font-medium text-gold-600 uppercase tracking-wide mb-1">Optional configuration</p>
-            <p class="text-sm text-ink-700 font-medium">Customize behavior per site with HTML data attributes — no JS
-              edits needed.</p>
+            <p class="text-sm text-ink-700 font-medium mb-2">Put settings right at the top of <code
+                class="bg-white border border-ink-200 px-1 rounded text-xs font-mono">links.txt</code> — no need to
+              edit your site's <code class="bg-white border border-ink-200 px-1 rounded text-xs font-mono">&lt;head&gt;</code>
+              again.</p>
+            <p class="text-xs text-ink-500 leading-relaxed">Style generated links with <code
+                class="bg-white border border-ink-200 px-1 rounded font-mono">.autolink { ... }</code>. All options can
+              also be overridden on <code class="bg-white border border-ink-200 px-1 rounded font-mono">&lt;script&gt;</code>
+              via <code class="bg-white border border-ink-200 px-1 rounded font-mono">data-*</code> (including remote
+              <code class="bg-white border border-ink-200 px-1 rounded font-mono">data-src="https://..."</code> with
+              CORS).</p>
           </div>
-          <div class="flex flex-wrap gap-2 font-mono text-xs text-ink-700">
-            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">data-src="/links.txt"</span>
-            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">data-root="main, article"</span>
-            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">data-once="true"</span>
-            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">data-target="_blank"</span>
-            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">data-rel="sponsored noopener noreferrer"</span>
-            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">data-class="autolink"</span>
+          <div class="flex flex-wrap gap-2 font-mono text-xs text-ink-700 lg:max-w-xl">
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">@include p, li</span>
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">@exclude span, .sidebar</span>
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">@class autolink</span>
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">@once true</span>
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">@once-per-url true</span>
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">@target _blank</span>
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">@rel sponsored noopener noreferrer</span>
           </div>
         </div>
       </div>
@@ -313,8 +324,7 @@
           </svg>
           <h3 class="font-semibold text-ink-900 mb-2">Any platform</h3>
           <p class="text-sm text-ink-500 leading-relaxed">WordPress, Webflow, Ghost, Shopify, React, or static HTML —
-            works wherever you can place a <code class="bg-ink-100 px-1 rounded text-xs">&lt;script&gt;</code> tag and a
-            root text file.</p>
+            works wherever you can place a <code class="bg-ink-100 px-1 rounded text-xs">&lt;script&gt;</code> tag.</p>
         </div>
 
         <div class="bg-white border border-ink-200 rounded-xl p-6 reveal" style="transition-delay: 60ms">
@@ -323,10 +333,11 @@
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          <h3 class="font-semibold text-ink-900 mb-2">Plain <code
-              class="font-mono text-sm">links.txt</code> management</h3>
-          <p class="text-sm text-ink-500 leading-relaxed">Manage all your affiliate keywords in one human-readable text
-            file. Update a URL once and every past article updates automatically.</p>
+          <h3 class="font-semibold text-ink-900 mb-2">Local or remote <code
+              class="font-mono text-sm">links.txt</code></h3>
+          <p class="text-sm text-ink-500 leading-relaxed">Map multiple synonym keywords to one URL on a single line, or
+            host one shared <code class="bg-ink-100 px-1 rounded text-xs">links.txt</code> on any CORS-enabled host
+            across multiple sites.</p>
         </div>
 
         <div class="bg-white border border-ink-200 rounded-xl p-6 reveal" style="transition-delay: 120ms">
@@ -335,12 +346,11 @@
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
-          <h3 class="font-semibold text-ink-900 mb-2">Body text only</h3>
-          <p class="text-sm text-ink-500 leading-relaxed">Skips headings (<code
-              class="bg-ink-100 px-1 rounded text-xs">h1</code>–<code
-              class="bg-ink-100 px-1 rounded text-xs">h6</code>), menus, headers, footers, code blocks, forms, and
-            existing links — plus opt-out via <code
-              class="bg-ink-100 px-1 rounded text-xs">data-no-autolink</code>.</p>
+          <h3 class="font-semibold text-ink-900 mb-2">Exact tag &amp; selector control</h3>
+          <p class="text-sm text-ink-500 leading-relaxed">Skips headings, menus, headers, footers, code blocks, and
+            existing links by default — plus <code class="bg-ink-100 px-1 rounded text-xs">@include</code> /
+            <code class="bg-ink-100 px-1 rounded text-xs">@exclude</code> CSS selectors and
+            <code class="bg-ink-100 px-1 rounded text-xs">data-no-autolink</code>.</p>
         </div>
 
         <div class="bg-white border border-ink-200 rounded-xl p-6 reveal" style="transition-delay: 0ms">
@@ -349,10 +359,10 @@
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
           </svg>
-          <h3 class="font-semibold text-ink-900 mb-2">Affiliate &amp; SEO ready</h3>
-          <p class="text-sm text-ink-500 leading-relaxed">Links only the first occurrence per keyword per page, opens in
-            a new tab, preserves original capitalization, and adds <code
-              class="bg-ink-100 px-1 rounded text-xs">rel="sponsored noopener noreferrer"</code>.</p>
+          <h3 class="font-semibold text-ink-900 mb-2">No redundant links &amp; easy styling</h3>
+          <p class="text-sm text-ink-500 leading-relaxed">Links once per keyword and once per destination URL per page
+            (so synonyms don't double-link), adds <code class="bg-ink-100 px-1 rounded text-xs">rel="sponsored"</code>,
+            and applies <code class="bg-ink-100 px-1 rounded text-xs">.autolink</code> for custom CSS.</p>
         </div>
 
         <div class="bg-white border border-ink-200 rounded-xl p-6 reveal" style="transition-delay: 60ms">
@@ -452,7 +462,7 @@
     // Hero terminal tabs + copy button
     const snippetRaw = {
       html: '<script src="https://afficionado.app/autolink.min.js" defer><\/script>',
-      txt: '# Upload to https://yoursite.com/links.txt\nkeyword1, https://example.com\nkeyword2, https://anothersite.com\nWordPress hosting, https://example.com/wp',
+      txt: '# Optional settings (smart defaults if omitted)\n@exclude span.badge, .sidebar\n@class autolink\n\n# One or multiple keywords per URL\nkeyword1, https://example.com\nWordPress hosting, WP hosting, https://example.com/wp',
     };
     let activeTab = 'html';
     const tabs = document.querySelectorAll('.snippet-tab');
