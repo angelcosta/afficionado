@@ -412,27 +412,22 @@
         is live and free to use right now. Subscribe for new releases, click analytics add-ons, and upcoming Pro tools.
       </p>
 
-      <!--
-        Sendy form — replace YOUR_SENDY_URL and YOUR_LIST_ID with your actual values.
-        Sendy expects a POST to: https://your-sendy-domain.com/subscribe
-        Required hidden fields: list (the list ID), boolean (set to "true")
-      -->
+      <!-- Sendy subscription form -->
       <form action="https://lista.netmundo.com.br/subscribe" method="POST" accept-charset="utf-8"
         class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" id="waitlist-form">
         <input type="hidden" name="list" value="sQR763I1k7Nk3ajfgFg2qrfw" />
         <input type="hidden" name="subform" value="yes" />
         <!-- Honeypot spam protection -->
-        <div style="display:none;"><label>HP</label><input type="text" name="hp" id="hp" /></div>
+        <div style="display:none;"><label for="hp">HP</label><input type="text" name="hp" id="hp" /></div>
 
-        <input type="email" name="email" placeholder="your@email.com" required
+        <input type="email" name="email" id="email" placeholder="your@email.com" required
           class="flex-1 px-4 py-3 rounded-md border border-ink-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent placeholder:text-ink-300" />
-        <button type="submit"
+        <button type="submit" name="submit" id="submit"
           class="bg-gold-600 hover:bg-gold-700 text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors whitespace-nowrap">
           Get updates
         </button>
       </form>
 
-      <!-- Success/error message (shown by JS after redirect or on same page) -->
       <p class="mt-4 text-xs text-ink-400">No spam. Just major releases and new feature announcements.</p>
 
     </div>

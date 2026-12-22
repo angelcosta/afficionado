@@ -456,10 +456,22 @@ café especial, <span class="text-green-300">/guia/cafe-especial</span></pre>
                 <td class="py-3 px-4 text-xs text-ink-500">Anchor <code class="font-mono">rel</code> attribute. Set <code class="font-mono">none</code> to omit.</td>
               </tr>
               <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@title</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-title</td>
+                <td class="py-3 px-4 font-mono text-xs">(empty)</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Optional hover tooltip text (e.g. <code class="font-mono">Sponsored link</code>) for disclosure &amp; accessibility.</td>
+              </tr>
+              <tr>
                 <td class="py-3 px-4 font-mono text-xs text-ink-900">@observe</td>
                 <td class="py-3 px-4 font-mono text-xs text-ink-900">data-observe</td>
                 <td class="py-3 px-4 font-mono text-xs">true</td>
                 <td class="py-3 px-4 text-xs text-ink-500">Watch dynamic DOM updates for React, Next.js, and infinite scroll.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@debug</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-debug</td>
+                <td class="py-3 px-4 font-mono text-xs">false</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Highlight auto-linked words and log a console summary (or append <code class="font-mono">?autolink_debug=1</code> to any URL).</td>
               </tr>
             </tbody>
           </table>
@@ -517,9 +529,10 @@ café especial, <span class="text-green-300">/guia/cafe-especial</span></pre>
           <h2 class="font-display font-bold text-2xl text-ink-900 mb-2">Styling generated links</h2>
           <p class="text-ink-500 text-sm leading-relaxed">
             Every auto-generated link receives <code class="bg-ink-100 px-1 rounded font-mono text-xs">class="autolink"</code>
-            (customizable via <code class="bg-ink-100 px-1 rounded font-mono text-xs">@class</code>) and
-            <code class="bg-ink-100 px-1 rounded font-mono text-xs">data-autolink="true"</code>. Style them in your
-            site's stylesheet:
+            (customizable via <code class="bg-ink-100 px-1 rounded font-mono text-xs">@class</code>),
+            <code class="bg-ink-100 px-1 rounded font-mono text-xs">data-autolink="true"</code>, and
+            <code class="bg-ink-100 px-1 rounded font-mono text-xs">data-autolink-keyword="..."</code> (handy for
+            tracking clicks in your own Plausible, GA4, or Clicky setup). Style them in your stylesheet:
           </p>
         </div>
 
@@ -707,7 +720,10 @@ café especial, <span class="text-green-300">/guia/cafe-especial</span></pre>
               path or missing CORS header on a remote host).<br />
               3. Check your syntax: every URL must start with <code class="font-mono text-xs">https://</code>,
               <code class="font-mono text-xs">http://</code>, or <code class="font-mono text-xs">/</code>, separated
-              from keywords by a comma.
+              from keywords by a comma.<br />
+              4. Append <code class="bg-ink-100 px-1 rounded font-mono text-xs">?autolink_debug=1</code> to any page
+              URL on your site to highlight every auto-linked word in gold and print a summary of loaded rules and
+              created links in DevTools &rarr; Console.
             </p>
           </details>
 
