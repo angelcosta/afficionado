@@ -4,6 +4,7 @@ Platform-agnostic automatic affiliate linker powered by a single `<script>` tag 
 
 - **Website:** https://afficionado.app/
 - **Documentation & Live Sandbox:** https://afficionado.app/docs/
+- **links.txt Generator:** https://afficionado.app/generator/
 - **Script (minified):** https://afficionado.app/autolink.min.js
 - **Script (source):** https://afficionado.app/autolink.js
 
@@ -99,6 +100,8 @@ window.AfficionadoAutoLink.applyToContainer(element, linksTxt, overrides, pageUr
 ├── index.html          # Landing page (https://afficionado.app/)
 ├── docs/
 │   └── index.html      # Full documentation & live sandbox (https://afficionado.app/docs/)
+├── generator/
+│   └── index.html      # Visual links.txt builder & editor (https://afficionado.app/generator/)
 ├── autolink.js         # Readable source script
 ├── autolink.min.js     # Minified production script
 ├── ads.txt
