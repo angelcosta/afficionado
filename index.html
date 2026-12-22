@@ -114,10 +114,15 @@
       <a href="/" class="font-display font-bold text-lg tracking-tight text-ink-900">
         afficionado<span class="text-gold-600">.</span>
       </a>
-      <a href="#how-it-works"
-        class="text-sm font-medium bg-ink-900 text-white px-4 py-2 rounded-md hover:bg-ink-700 transition-colors">
-        Get started
-      </a>
+      <div class="flex items-center gap-5">
+        <a href="/docs/" class="text-sm font-medium text-ink-500 hover:text-ink-900 transition-colors">
+          Docs
+        </a>
+        <a href="#how-it-works"
+          class="text-sm font-medium bg-ink-900 text-white px-4 py-2 rounded-md hover:bg-ink-700 transition-colors">
+          Get started
+        </a>
+      </div>
     </div>
   </header>
 
@@ -146,9 +151,9 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </a>
-          <a href="/autolink.js" target="_blank" rel="noopener noreferrer"
+          <a href="/docs/"
             class="inline-flex items-center justify-center text-sm font-medium text-ink-500 hover:text-ink-900 px-5 py-3 transition-colors">
-            Inspect script source
+            Read the docs
           </a>
         </div>
       </div>
@@ -289,7 +294,8 @@
               also be overridden on <code class="bg-white border border-ink-200 px-1 rounded font-mono">&lt;script&gt;</code>
               via <code class="bg-white border border-ink-200 px-1 rounded font-mono">data-*</code> (including remote
               <code class="bg-white border border-ink-200 px-1 rounded font-mono">data-src="https://..."</code> with
-              CORS).</p>
+              CORS). <a href="/docs/" class="text-gold-700 font-medium hover:underline">Read full docs &amp; try the
+                live sandbox &rarr;</a></p>
           </div>
           <div class="flex flex-wrap gap-2 font-mono text-xs text-ink-700 lg:max-w-xl">
             <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">@include p, li</span>
@@ -437,6 +443,7 @@
       </a>
       <p class="text-xs text-ink-400">&copy; 2026 Afficionado. All rights reserved.</p>
       <div class="flex gap-5 text-xs text-ink-400">
+        <a href="/docs/" class="hover:text-ink-700 transition-colors">Docs</a>
         <a href="/autolink.js" class="hover:text-ink-700 transition-colors">Script source</a>
         <a href="/privacy" class="hover:text-ink-700 transition-colors">Privacy</a>
         <a href="/terms" class="hover:text-ink-700 transition-colors">Terms</a>
