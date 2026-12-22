@@ -69,7 +69,7 @@ Every generated link receives `class="autolink"` (or your custom `@class`) and `
 
 ## Targeting & Exclusions
 
-- Automatically skips `h1`–`h6`, `nav`, `header`, `footer`, `aside`, ARIA landmarks (`navigation`, `banner`, `contentinfo`, `menu`, `menubar`), existing `<a>` links, `code`, `pre`, forms/buttons, and `contenteditable`.
+- Automatically skips `h1`–`h6`, `nav`, `header`, `footer`, `aside`, ARIA landmarks (`navigation`, `banner`, `contentinfo`, `menu`, `menubar`), existing `<a>` links, `code`, `pre`, form inputs/labels/buttons, and `contenteditable`.
 - Opt out individual elements in HTML with `data-no-autolink` or `class="no-autolink"`.
 - Avoid bare `@exclude div` (since most pages wrap main content in container `<div>`s); use specific selectors like `div.card` or an allowlist like `@include p, li`.
 
