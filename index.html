@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Afficionado — Affiliate Links for Every Website</title>
+  <title>Afficionado — Automatic Affiliate Links for Every Website</title>
   <meta name="description"
-    content="Turn any keyword into a tracked affiliate link automatically. One script, any platform." />
+    content="Turn any keyword into an automatic affiliate link with one script tag and a plain links.txt file at your site root. Free, open-source, works on any platform." />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -95,15 +95,15 @@
         linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
       background-size: 40px 40px;
     }
-<script async data-id="101511123" src="//static.getclicky.com/js"></script>
-<noscript><p><img alt="Clicky" width="1" height="1" src="//in.getclicky.com/101511123ns.gif" /></p></noscript>
-    <!-- Privacy-friendly analytics by Plausible -->
-<script async src="https://api.netmundo.com.br/js/pa-9T2GtwW-KA93sqFrbdBTJ.js"></script>
-<script>
-  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-  plausible.init()
-</script>
-
+  </style>
+  <script async data-id="101511123" src="//static.getclicky.com/js"></script>
+  <noscript><p><img alt="Clicky" width="1" height="1" src="//in.getclicky.com/101511123ns.gif" /></p></noscript>
+  <!-- Privacy-friendly analytics by Plausible -->
+  <script async src="https://api.netmundo.com.br/js/pa-9T2GtwW-KA93sqFrbdBTJ.js"></script>
+  <script>
+    window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments) }, plausible.init = plausible.init || function (i) { plausible.o = i || {} };
+    plausible.init()
+  </script>
 </head>
 
 <body class="bg-white text-ink-900 antialiased">
@@ -111,13 +111,19 @@
   <!-- ───────── NAV ───────── -->
   <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-sm border-b border-ink-100">
     <div class="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
-      <a href="/" class="font-display font-700 text-lg tracking-tight text-ink-900">
+      <a href="/" class="font-display font-bold text-lg tracking-tight text-ink-900">
         afficionado<span class="text-gold-600">.</span>
       </a>
-      <a href="#waitlist"
-        class="text-sm font-medium bg-ink-900 text-white px-4 py-2 rounded-md hover:bg-ink-700 transition-colors">
-        Join the waitlist
-      </a>
+      <div class="flex items-center gap-5">
+        <a href="https://github.com/angelcosta/afficionado_autolink" target="_blank" rel="noopener noreferrer"
+          class="text-sm font-medium text-ink-500 hover:text-ink-900 transition-colors hidden sm:inline">
+          GitHub
+        </a>
+        <a href="#how-it-works"
+          class="text-sm font-medium bg-ink-900 text-white px-4 py-2 rounded-md hover:bg-ink-700 transition-colors">
+          Get started
+        </a>
+      </div>
     </div>
   </header>
 
@@ -127,27 +133,28 @@
 
       <!-- Left: copy -->
       <div>
-        <p class="text-sm font-medium text-gold-600 tracking-wide uppercase mb-4">Platform-agnostic affiliate automation
-        </p>
+        <p class="text-sm font-medium text-gold-600 tracking-wide uppercase mb-4">Free &amp; open-source affiliate
+          auto-linker</p>
         <h1 class="font-display font-bold text-4xl lg:text-5xl leading-tight text-ink-900 mb-6">
           Your affiliate links,<br />on any website.
         </h1>
         <p class="text-lg text-ink-500 leading-relaxed mb-8 max-w-md">
-          Add one script tag. Define your keywords. Every mention on your site becomes a tracked affiliate link —
-          automatically, with zero plugin dependencies.
+          Add one script tag and a plain <code
+            class="bg-ink-100 text-ink-700 px-1.5 py-0.5 rounded text-sm font-mono">links.txt</code> file at your site
+          root. Matching keywords in your body text convert automatically — zero plugins, zero dashboard.
         </p>
         <div class="flex flex-col sm:flex-row gap-3">
-          <a href="#waitlist"
+          <a href="#how-it-works"
             class="inline-flex items-center justify-center gap-2 bg-gold-600 hover:bg-gold-700 text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors">
-            Get early access
+            Start using free
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
               stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </a>
-          <a href="#how-it-works"
+          <a href="https://github.com/angelcosta/afficionado_autolink" target="_blank" rel="noopener noreferrer"
             class="inline-flex items-center justify-center text-sm font-medium text-ink-500 hover:text-ink-900 px-5 py-3 transition-colors">
-            See how it works
+            View on GitHub
           </a>
         </div>
       </div>
@@ -160,17 +167,38 @@
             <span class="w-3 h-3 rounded-full bg-red-400 opacity-70"></span>
             <span class="w-3 h-3 rounded-full bg-yellow-400 opacity-70"></span>
             <span class="w-3 h-3 rounded-full bg-green-400 opacity-70"></span>
-            <span class="ml-auto text-xs text-ink-400 font-mono">index.html</span>
+            <div class="ml-3 flex items-center gap-1" role="tablist" aria-label="Setup snippets">
+              <button type="button" data-tab="html" role="tab" aria-selected="true"
+                class="snippet-tab text-xs font-mono px-2.5 py-1 rounded bg-ink-700 text-white transition-colors">
+                index.html
+              </button>
+              <button type="button" data-tab="txt" role="tab" aria-selected="false"
+                class="snippet-tab text-xs font-mono px-2.5 py-1 rounded text-ink-400 hover:text-white transition-colors">
+                /links.txt
+              </button>
+            </div>
+            <button type="button" id="copy-snippet-btn"
+              class="ml-auto text-xs font-mono text-ink-400 hover:text-gold-400 transition-colors">
+              Copy
+            </button>
           </div>
-          <!-- Code -->
-          <pre
-            class="font-mono text-sm p-6 leading-relaxed overflow-x-auto"><span class="text-ink-400">&lt;!-- Drop this before &lt;/body&gt; --&gt;</span>
+          <!-- Code: index.html -->
+          <pre id="snippet-html"
+            class="font-mono text-sm p-6 leading-relaxed overflow-x-auto"><span class="text-ink-400">&lt;!-- Drop this in your &lt;head&gt; --&gt;</span>
 <span class="text-gold-400">&lt;script</span>
-  <span class="text-blue-300">src</span><span class="text-white">=</span><span class="text-green-300">"https://afficionado.app/s.js"</span>
-  <span class="text-blue-300">data-site</span><span class="text-white">=</span><span class="text-green-300">"your-site-id"</span>
+  <span class="text-blue-300">src</span><span class="text-white">=</span><span class="text-green-300">"https://cdn.jsdelivr.net/gh/angelcosta/afficionado_autolink@v1.0.0/autolink.min.js"</span>
+  <span class="text-blue-300">defer</span>
 <span class="text-gold-400">&gt;&lt;/script&gt;</span>
 
-<span class="text-ink-400">&lt;!-- That's it. Keywords convert automatically. --&gt;</span><span class="cursor text-gold-400">▌</span></pre>
+<span class="text-ink-400">&lt;!-- Reads /links.txt from your root automatically. --&gt;</span><span class="cursor text-gold-400">▌</span></pre>
+          <!-- Code: /links.txt -->
+          <pre id="snippet-txt"
+            class="hidden font-mono text-sm p-6 leading-relaxed overflow-x-auto"><span class="text-ink-400"># Upload to https://yoursite.com/links.txt</span>
+<span class="text-white">keyword1,</span> <span class="text-green-300">https://example.com</span>
+<span class="text-white">keyword2,</span> <span class="text-green-300">https://anothersite.com</span>
+<span class="text-white">WordPress hosting,</span> <span class="text-green-300">https://example.com/wp</span>
+
+<span class="text-ink-400"># First body mention becomes a sponsored link.</span><span class="cursor text-gold-400">▌</span></pre>
         </div>
         <!-- Floating badge -->
         <div
@@ -191,7 +219,7 @@
   <section class="bg-ink-50 border-b border-ink-100 py-5">
     <div class="max-w-6xl mx-auto px-6">
       <p class="text-center text-xs font-medium text-ink-400 uppercase tracking-widest">
-        Compatible with WordPress · Webflow · Ghost · Shopify · Custom HTML · Any stack
+        Compatible with WordPress · Webflow · Ghost · Shopify · Wix · Squarespace · React &amp; Next.js · Static HTML
       </p>
     </div>
   </section>
@@ -201,8 +229,8 @@
     <div class="max-w-6xl mx-auto px-6">
       <div class="max-w-xl mb-16 reveal">
         <p class="text-sm font-medium text-gold-600 tracking-wide uppercase mb-3">How it works</p>
-        <h2 class="font-display font-bold text-3xl text-ink-900 mb-4">Three steps, then it runs itself.</h2>
-        <p class="text-ink-500">No plugin installs, no database migrations, no per-platform configuration.</p>
+        <h2 class="font-display font-bold text-3xl text-ink-900 mb-4">Two files, then it runs itself.</h2>
+        <p class="text-ink-500">No plugin installs, no database migrations, no account signup required.</p>
       </div>
 
       <div class="grid md:grid-cols-3 gap-8">
@@ -211,42 +239,64 @@
         <div class="reveal" style="transition-delay: 0ms">
           <div class="w-10 h-10 rounded-lg bg-gold-100 flex items-center justify-center mb-5">
             <svg class="w-5 h-5 text-gold-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
             </svg>
           </div>
-          <h3 class="font-display font-semibold text-lg text-ink-900 mb-2">Paste the snippet</h3>
-          <p class="text-ink-500 text-sm leading-relaxed">Add a single <code
-              class="bg-ink-100 px-1 rounded text-xs font-mono">&lt;script&gt;</code> tag to your site's HTML — any
-            page, any platform. No framework required.</p>
+          <h3 class="font-display font-semibold text-lg text-ink-900 mb-2">Create <code
+              class="bg-ink-100 px-1.5 py-0.5 rounded text-sm font-mono">/links.txt</code></h3>
+          <p class="text-ink-500 text-sm leading-relaxed">Upload a plain text file to your site root with one
+            <code class="bg-ink-100 px-1 rounded text-xs font-mono">keyword, https://url</code> pair per line. Lines
+            starting with <code class="bg-ink-100 px-1 rounded text-xs font-mono">#</code> are ignored.</p>
         </div>
 
         <!-- Step 2 -->
         <div class="reveal" style="transition-delay: 80ms">
           <div class="w-10 h-10 rounded-lg bg-gold-100 flex items-center justify-center mb-5">
             <svg class="w-5 h-5 text-gold-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
             </svg>
           </div>
-          <h3 class="font-display font-semibold text-lg text-ink-900 mb-2">Define your keywords</h3>
-          <p class="text-ink-500 text-sm leading-relaxed">In the Afficionado dashboard, map keywords to affiliate URLs.
-            Add as many products and programs as you need.</p>
+          <h3 class="font-display font-semibold text-lg text-ink-900 mb-2">Paste one script tag</h3>
+          <p class="text-ink-500 text-sm leading-relaxed">Add the single jsDelivr <code
+              class="bg-ink-100 px-1 rounded text-xs font-mono">&lt;script&gt;</code> tag to your site's HTML — any
+            page, any platform, zero framework dependencies.</p>
         </div>
 
         <!-- Step 3 -->
         <div class="reveal" style="transition-delay: 160ms">
           <div class="w-10 h-10 rounded-lg bg-gold-100 flex items-center justify-center mb-5">
             <svg class="w-5 h-5 text-gold-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
           </div>
-          <h3 class="font-display font-semibold text-lg text-ink-900 mb-2">Watch clicks roll in</h3>
-          <p class="text-ink-500 text-sm leading-relaxed">Every keyword match on your site becomes a tracked link.
-            Impressions, clicks, and CTR — all in your dashboard in real time.</p>
+          <h3 class="font-display font-semibold text-lg text-ink-900 mb-2">Links convert automatically</h3>
+          <p class="text-ink-500 text-sm leading-relaxed">The first mention of each keyword in your body text becomes a
+            <code class="bg-ink-100 px-1 rounded text-xs font-mono">target="_blank"</code> link with
+            <code class="bg-ink-100 px-1 rounded text-xs font-mono">rel="sponsored"</code> automatically.</p>
         </div>
 
       </div>
+
+      <!-- Optional attributes callout -->
+      <div class="mt-14 bg-ink-50 border border-ink-200 rounded-xl p-6 reveal">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <p class="text-xs font-medium text-gold-600 uppercase tracking-wide mb-1">Optional configuration</p>
+            <p class="text-sm text-ink-700 font-medium">Customize behavior per site with HTML data attributes — no JS
+              edits needed.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 font-mono text-xs text-ink-700">
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">data-src="/links.txt"</span>
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">data-root="main, article"</span>
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">data-once="true"</span>
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">data-target="_blank"</span>
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">data-rel="sponsored noopener noreferrer"</span>
+            <span class="bg-white border border-ink-200 px-2.5 py-1 rounded">data-class="autolink"</span>
+          </div>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -267,8 +317,47 @@
               d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <h3 class="font-semibold text-ink-900 mb-2">Any platform</h3>
-          <p class="text-sm text-ink-500 leading-relaxed">WordPress, Webflow, Ghost, custom HTML — the snippet works
-            wherever you can place a <code class="bg-ink-100 px-1 rounded text-xs">&lt;script&gt;</code> tag.</p>
+          <p class="text-sm text-ink-500 leading-relaxed">WordPress, Webflow, Ghost, Shopify, React, or static HTML —
+            works wherever you can place a <code class="bg-ink-100 px-1 rounded text-xs">&lt;script&gt;</code> tag and a
+            root text file.</p>
+        </div>
+
+        <div class="bg-white border border-ink-200 rounded-xl p-6 reveal" style="transition-delay: 60ms">
+          <svg class="w-5 h-5 text-gold-600 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <h3 class="font-semibold text-ink-900 mb-2">Plain <code
+              class="font-mono text-sm">links.txt</code> management</h3>
+          <p class="text-sm text-ink-500 leading-relaxed">Manage all your affiliate keywords in one human-readable text
+            file. Update a URL once and every past article updates automatically.</p>
+        </div>
+
+        <div class="bg-white border border-ink-200 rounded-xl p-6 reveal" style="transition-delay: 120ms">
+          <svg class="w-5 h-5 text-gold-600 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <h3 class="font-semibold text-ink-900 mb-2">Body text only</h3>
+          <p class="text-sm text-ink-500 leading-relaxed">Skips headings (<code
+              class="bg-ink-100 px-1 rounded text-xs">h1</code>–<code
+              class="bg-ink-100 px-1 rounded text-xs">h6</code>), menus, headers, footers, code blocks, forms, and
+            existing links — plus opt-out via <code
+              class="bg-ink-100 px-1 rounded text-xs">data-no-autolink</code>.</p>
+        </div>
+
+        <div class="bg-white border border-ink-200 rounded-xl p-6 reveal" style="transition-delay: 0ms">
+          <svg class="w-5 h-5 text-gold-600 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+          <h3 class="font-semibold text-ink-900 mb-2">Affiliate &amp; SEO ready</h3>
+          <p class="text-sm text-ink-500 leading-relaxed">Links only the first occurrence per keyword per page, opens in
+            a new tab, preserves original capitalization, and adds <code
+              class="bg-ink-100 px-1 rounded text-xs">rel="sponsored noopener noreferrer"</code>.</p>
         </div>
 
         <div class="bg-white border border-ink-200 rounded-xl p-6 reveal" style="transition-delay: 60ms">
@@ -276,43 +365,9 @@
             stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
-          <h3 class="font-semibold text-ink-900 mb-2">Automatic conversion</h3>
-          <p class="text-sm text-ink-500 leading-relaxed">No manual linking. Keywords in your existing content are
-            matched and converted on page load — past articles included.</p>
-        </div>
-
-        <div class="bg-white border border-ink-200 rounded-xl p-6 reveal" style="transition-delay: 120ms">
-          <svg class="w-5 h-5 text-gold-600 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-            stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-          </svg>
-          <h3 class="font-semibold text-ink-900 mb-2">Click &amp; impression tracking</h3>
-          <p class="text-sm text-ink-500 leading-relaxed">See which keywords earn clicks, which get ignored, and your
-            overall CTR — per site, per link.</p>
-        </div>
-
-        <div class="bg-white border border-ink-200 rounded-xl p-6 reveal" style="transition-delay: 0ms">
-          <svg class="w-5 h-5 text-gold-600 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-            stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 4 8 4" />
-          </svg>
-          <h3 class="font-semibold text-ink-900 mb-2">One dashboard, multiple sites</h3>
-          <p class="text-sm text-ink-500 leading-relaxed">Manage keywords and links across all your properties from a
-            single account. Each site gets its own analytics.</p>
-        </div>
-
-        <div class="bg-white border border-ink-200 rounded-xl p-6 reveal" style="transition-delay: 60ms">
-          <svg class="w-5 h-5 text-gold-600 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-            stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-          </svg>
-          <h3 class="font-semibold text-ink-900 mb-2">Non-intrusive</h3>
-          <p class="text-sm text-ink-500 leading-relaxed">The script is lightweight and asynchronous. It never slows
-            down your page or blocks rendering.</p>
+          <h3 class="font-semibold text-ink-900 mb-2">Smart &amp; safe matching</h3>
+          <p class="text-sm text-ink-500 leading-relaxed">Matches longer phrases before shorter substrings, respects
+            whole-word Unicode boundaries (accents included), skips self-links, and blocks unsafe URLs.</p>
         </div>
 
         <div class="bg-white border border-ink-200 rounded-xl p-6 reveal" style="transition-delay: 120ms">
@@ -321,24 +376,26 @@
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
           </svg>
-          <h3 class="font-semibold text-ink-900 mb-2">Full control</h3>
-          <p class="text-sm text-ink-500 leading-relaxed">Set link caps per keyword, exclude specific pages, and
-            customize which CSS selectors the script targets.</p>
+          <h3 class="font-semibold text-ink-900 mb-2">Lightweight &amp; SPA-ready</h3>
+          <p class="text-sm text-ink-500 leading-relaxed">Zero dependencies, served minified over jsDelivr with
+            <code class="bg-ink-100 px-1 rounded text-xs">defer</code>, and automatically observes dynamic content
+            updates via <code class="bg-ink-100 px-1 rounded text-xs">MutationObserver</code>.</p>
         </div>
 
       </div>
     </div>
   </section>
 
-  <!-- ───────── WAITLIST / EMAIL CAPTURE ───────── -->
+  <!-- ───────── UPDATES / EMAIL CAPTURE ───────── -->
   <section id="waitlist" class="py-24 border-b border-ink-100">
     <div class="max-w-2xl mx-auto px-6 text-center reveal">
-      <p class="text-sm font-medium text-gold-600 tracking-wide uppercase mb-3">Early access</p>
+      <p class="text-sm font-medium text-gold-600 tracking-wide uppercase mb-3">Open source &amp; evolving</p>
       <h2 class="font-display font-bold text-3xl lg:text-4xl text-ink-900 mb-4">
-        Be the first to know when we launch.
+        Use it free today. Get updates as we grow.
       </h2>
       <p class="text-ink-500 mb-10 leading-relaxed">
-        Afficionado is in private beta. Join the waitlist and get early access, plus a discount for founding members.
+        The <code class="bg-ink-100 text-ink-700 px-1.5 py-0.5 rounded text-sm font-mono">autolink.js</code> script is
+        free on GitHub &amp; jsDelivr right now. Subscribe for new releases, analytics add-ons, and upcoming Pro tools.
       </p>
 
       <!--
@@ -357,12 +414,12 @@
           class="flex-1 px-4 py-3 rounded-md border border-ink-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent placeholder:text-ink-300" />
         <button type="submit"
           class="bg-gold-600 hover:bg-gold-700 text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors whitespace-nowrap">
-          Join waitlist
+          Get updates
         </button>
       </form>
 
       <!-- Success/error message (shown by JS after redirect or on same page) -->
-      <p class="mt-4 text-xs text-ink-400">No spam. Just a launch announcement and founding member offer.</p>
+      <p class="mt-4 text-xs text-ink-400">No spam. Just major releases and new feature announcements.</p>
 
     </div>
   </section>
@@ -373,8 +430,10 @@
       <a href="/" class="font-display font-semibold text-ink-900">
         afficionado<span class="text-gold-600">.</span>
       </a>
-      <p class="text-xs text-ink-400">&copy; 2025 Afficionado. All rights reserved.</p>
+      <p class="text-xs text-ink-400">&copy; 2026 Afficionado. All rights reserved.</p>
       <div class="flex gap-5 text-xs text-ink-400">
+        <a href="https://github.com/angelcosta/afficionado_autolink" target="_blank" rel="noopener noreferrer"
+          class="hover:text-ink-700 transition-colors">GitHub</a>
         <a href="/privacy" class="hover:text-ink-700 transition-colors">Privacy</a>
         <a href="/terms" class="hover:text-ink-700 transition-colors">Terms</a>
         <a href="mailto:hello@afficionado.app" class="hover:text-ink-700 transition-colors">Contact</a>
@@ -382,7 +441,7 @@
     </div>
   </footer>
 
-  <!-- ───────── JS: scroll reveal ───────── -->
+  <!-- ───────── JS: scroll reveal & snippet tabs ───────── -->
   <script>
     // Scroll reveal
     const reveals = document.querySelectorAll('.reveal');
@@ -395,6 +454,39 @@
       });
     }, { threshold: 0.12 });
     reveals.forEach(el => observer.observe(el));
+
+    // Hero terminal tabs + copy button
+    const snippetRaw = {
+      html: '<script src="https://cdn.jsdelivr.net/gh/angelcosta/afficionado_autolink@v1.0.0/autolink.min.js" defer><\/script>',
+      txt: '# Upload to https://yoursite.com/links.txt\nkeyword1, https://example.com\nkeyword2, https://anothersite.com\nWordPress hosting, https://example.com/wp',
+    };
+    let activeTab = 'html';
+    const tabs = document.querySelectorAll('.snippet-tab');
+    const copyBtn = document.getElementById('copy-snippet-btn');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeTab = tab.dataset.tab;
+        tabs.forEach(t => {
+          const isActive = t.dataset.tab === activeTab;
+          t.setAttribute('aria-selected', String(isActive));
+          t.classList.toggle('bg-ink-700', isActive);
+          t.classList.toggle('text-white', isActive);
+          t.classList.toggle('text-ink-400', !isActive);
+        });
+        document.getElementById('snippet-html').classList.toggle('hidden', activeTab !== 'html');
+        document.getElementById('snippet-txt').classList.toggle('hidden', activeTab !== 'txt');
+      });
+    });
+
+    if (copyBtn && navigator.clipboard) {
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(snippetRaw[activeTab]).then(() => {
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+        });
+      });
+    }
   </script>
 
 </body>
