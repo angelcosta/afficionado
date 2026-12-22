@@ -267,7 +267,7 @@
               </div>
             </div>
 
-            <!-- Class & Target -->
+            <!-- Class, Tooltip & Behavior -->
             <div class="grid sm:grid-cols-2 gap-5">
               <div class="space-y-1.5">
                 <label for="opt-class" class="block text-xs font-semibold text-ink-700">
@@ -278,17 +278,25 @@
               </div>
 
               <div class="space-y-1.5">
-                <span class="block text-xs font-semibold text-ink-700">Link behavior</span>
-                <div class="flex flex-wrap gap-4 pt-1.5">
-                  <label class="inline-flex items-center gap-2 text-xs text-ink-700 cursor-pointer">
-                    <input type="checkbox" id="opt-new-tab" checked class="w-4 h-4 rounded border-ink-300 accent-amber-600" />
-                    Open in new tab (<code class="font-mono">_blank</code>)
-                  </label>
-                  <label class="inline-flex items-center gap-2 text-xs text-ink-700 cursor-pointer">
-                    <input type="checkbox" id="opt-observe" checked class="w-4 h-4 rounded border-ink-300 accent-amber-600" />
-                    Watch SPA updates
-                  </label>
-                </div>
+                <label for="opt-title" class="block text-xs font-semibold text-ink-700">
+                  Hover tooltip <span class="font-normal text-ink-400">(@title, optional)</span>
+                </label>
+                <input type="text" id="opt-title" placeholder="e.g. Sponsored link"
+                  class="w-full px-3 py-2 rounded-md border border-ink-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent" />
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="block text-xs font-semibold text-ink-700">Link behavior</span>
+              <div class="flex flex-wrap gap-5 pt-1">
+                <label class="inline-flex items-center gap-2 text-xs text-ink-700 cursor-pointer">
+                  <input type="checkbox" id="opt-new-tab" checked class="w-4 h-4 rounded border-ink-300 accent-amber-600" />
+                  Open in new tab (<code class="font-mono">_blank</code>)
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs text-ink-700 cursor-pointer">
+                  <input type="checkbox" id="opt-observe" checked class="w-4 h-4 rounded border-ink-300 accent-amber-600" />
+                  Watch SPA updates
+                </label>
               </div>
             </div>
 
@@ -457,6 +465,7 @@
     const optInclude = document.getElementById('opt-include');
     const optExclude = document.getElementById('opt-exclude');
     const optClass = document.getElementById('opt-class');
+    const optTitle = document.getElementById('opt-title');
     const optNewTab = document.getElementById('opt-new-tab');
     const optObserve = document.getElementById('opt-observe');
     const relSponsored = document.getElementById('rel-sponsored');
@@ -503,12 +512,16 @@
       const includeVal = optInclude.value.trim();
       const excludeVal = optExclude.value.trim();
       const classVal = optClass.value.trim();
+      const titleVal = optTitle.value.trim();
       const relVal = getSelectedRel();
 
       if (includeVal) directiveLines.push(`@include ${includeVal}`);
       if (excludeVal) directiveLines.push(`@exclude ${excludeVal}`);
       if (classVal !== 'autolink') {
         directiveLines.push(`@class ${classVal || 'none'}`);
+      }
+      if (titleVal) {
+        directiveLines.push(`@title ${titleVal}`);
       }
       if (!optOnce.checked) {
         directiveLines.push('@once false');
@@ -746,6 +759,7 @@
       optInclude.value = '';
       optExclude.value = '';
       optClass.value = 'autolink';
+      optTitle.value = '';
       optNewTab.checked = true;
       optObserve.checked = true;
       relSponsored.checked = true;
@@ -769,7 +783,7 @@
       buildOutput();
     });
 
-    [optOncePerUrl, optInclude, optExclude, optClass, optNewTab, optObserve, relSponsored, relNofollow, relNoopener, optSrc].forEach(el => {
+    [optOncePerUrl, optInclude, optExclude, optClass, optTitle, optNewTab, optObserve, relSponsored, relNofollow, relNoopener, optSrc].forEach(el => {
       el.addEventListener('input', buildOutput);
       el.addEventListener('change', buildOutput);
     });
@@ -896,6 +910,7 @@
       optInclude.value = cfg.rootSelector || '';
       optExclude.value = cfg.excludeSelector || '';
       optClass.value = cfg.linkClass || '';
+      optTitle.value = cfg.title || '';
       optNewTab.checked = cfg.target === '_blank';
       optObserve.checked = cfg.observe;
 

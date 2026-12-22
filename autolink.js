@@ -26,12 +26,14 @@
     src: '/links.txt',
     target: '_blank',
     rel: 'sponsored noopener noreferrer',
+    title: '',
     once: true,
     oncePerUrl: true,
     rootSelector: '',
     excludeSelector: '',
     linkClass: 'autolink',
     observe: true,
+    debug: false,
   };
 
   // Explicit <script data-*> overrides (null means "not specified on script tag")
@@ -39,6 +41,7 @@
     src: readScriptAttr('data-src'),
     target: readScriptAttr('data-target'),
     rel: readScriptAttr('data-rel'),
+    title: readScriptAttr('data-title'),
     once: readScriptAttr('data-once'),
     oncePerUrl: readScriptAttr('data-once-per-url'),
     rootSelector: readScriptAttr('data-include') !== null
@@ -47,6 +50,7 @@
     excludeSelector: readScriptAttr('data-exclude'),
     linkClass: readScriptAttr('data-class'),
     observe: readScriptAttr('data-observe'),
+    debug: readScriptAttr('data-debug'),
   };
 
   var EXCLUDED_TAGS = {
@@ -156,12 +160,16 @@
             settings.target = parseOptionalValue(dirVal);
           } else if (dirName === 'rel') {
             settings.rel = parseOptionalValue(dirVal);
+          } else if (dirName === 'title') {
+            settings.title = parseOptionalValue(dirVal);
           } else if (dirName === 'once') {
             settings.once = parseBool(dirVal, DEFAULTS.once);
           } else if (dirName === 'once-per-url') {
             settings.oncePerUrl = parseBool(dirVal, DEFAULTS.oncePerUrl);
           } else if (dirName === 'observe') {
             settings.observe = parseBool(dirVal, DEFAULTS.observe);
+          } else if (dirName === 'debug') {
+            settings.debug = parseBool(dirVal, DEFAULTS.debug);
           }
         }
         continue;
@@ -242,6 +250,9 @@
       rel: so.rel !== null && so.rel !== undefined
         ? parseOptionalValue(so.rel)
         : (fs.rel !== undefined ? fs.rel : DEFAULTS.rel),
+      title: so.title !== null && so.title !== undefined
+        ? parseOptionalValue(so.title)
+        : (fs.title !== undefined ? fs.title : DEFAULTS.title),
       once: once,
       oncePerUrl: oncePerUrl,
       rootSelector: so.rootSelector !== null && so.rootSelector !== undefined
@@ -256,6 +267,9 @@
       observe: so.observe !== null && so.observe !== undefined
         ? parseBool(so.observe, DEFAULTS.observe)
         : (fs.observe !== undefined ? fs.observe : DEFAULTS.observe),
+      debug: so.debug !== null && so.debug !== undefined
+        ? parseBool(so.debug, DEFAULTS.debug)
+        : (fs.debug !== undefined ? fs.debug : DEFAULTS.debug),
     };
   }
 
@@ -332,16 +346,22 @@
     }
   }
 
-  function createLinkElement(doc, matchedText, url, config) {
+  function createLinkElement(doc, matchedText, url, keyword, config) {
     var a = doc.createElement('a');
     a.href = url;
     a.textContent = matchedText;
     a.setAttribute('data-autolink', 'true');
+    if (keyword) {
+      a.setAttribute('data-autolink-keyword', keyword);
+    }
     if (config.target) {
       a.target = config.target;
     }
     if (config.rel) {
       a.rel = config.rel;
+    }
+    if (config.title) {
+      a.title = config.title;
     }
     if (config.linkClass) {
       a.className = config.linkClass;
@@ -351,7 +371,7 @@
 
   function processTextNode(textNode, matcher, state, currentCanonicalUrl, config) {
     var text = textNode.nodeValue;
-    if (!text) return false;
+    if (!text) return 0;
 
     var linkedKeys = state.keys || state;
     var linkedUrls = state.urls || Object.create(null);
@@ -401,10 +421,11 @@
         end: end,
         text: matchedText,
         url: entry.url,
+        keyword: entry.keyword,
       });
     }
 
-    if (!replacements.length || !textNode.parentNode) return false;
+    if (!replacements.length || !textNode.parentNode) return 0;
 
     var doc = textNode.ownerDocument;
     var frag = doc.createDocumentFragment();
@@ -415,7 +436,7 @@
       if (item.start > cursor) {
         frag.appendChild(doc.createTextNode(text.slice(cursor, item.start)));
       }
-      frag.appendChild(createLinkElement(doc, item.text, item.url, config));
+      frag.appendChild(createLinkElement(doc, item.text, item.url, item.keyword, config));
       cursor = item.end;
     }
 
@@ -424,7 +445,7 @@
     }
 
     textNode.parentNode.replaceChild(frag, textNode);
-    return true;
+    return replacements.length;
   }
 
   function getRoots(doc, selector) {
@@ -443,6 +464,7 @@
     var textNodes = [];
     var seenNodes = typeof Set !== 'undefined' ? new Set() : null;
     var excludeSelector = config.excludeSelector || '';
+    var created = 0;
 
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
@@ -452,8 +474,30 @@
     }
 
     for (var j = 0; j < textNodes.length; j++) {
-      processTextNode(textNodes[j], matcher, state, currentCanonicalUrl, config);
+      created += processTextNode(textNodes[j], matcher, state, currentCanonicalUrl, config);
     }
+
+    return created;
+  }
+
+  function isDebugQuery() {
+    try {
+      if (typeof window === 'undefined' || !window.location) return false;
+      var params = new URLSearchParams(window.location.search);
+      var val = params.get('autolink_debug');
+      return val === '1' || val === 'true';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function enableDebugHighlight(doc) {
+    if (!doc || !doc.head || doc.querySelector('style[data-autolink-debug]')) return;
+    var style = doc.createElement('style');
+    style.setAttribute('data-autolink-debug', 'true');
+    style.textContent =
+      'a[data-autolink="true"]{outline:2px solid #f59e0b !important;background:#fef3c7 !important;color:#92400e !important;border-radius:3px !important;padding:0 2px !important;}';
+    doc.head.appendChild(style);
   }
 
   function init() {
@@ -470,26 +514,39 @@
       })
       .then(function (text) {
         var parsed = parseLinksFileWithSettings(text, window.location.href);
-        var matcher = buildMatcher(parsed.entries);
-        if (!matcher) return;
-
         var config = resolveConfig(parsed.settings, SCRIPT_OVERRIDES);
+        var debugMode = config.debug || isDebugQuery();
+        var matcher = buildMatcher(parsed.entries);
+
+        if (!matcher) {
+          if (debugMode && typeof console !== 'undefined' && console.info) {
+            console.info('[autolink] Debug: 0 valid keyword rules found in ' + fetchUrl);
+          }
+          return;
+        }
+
         var state = { keys: Object.create(null), urls: Object.create(null) };
         var lastHref = window.location.href;
         var currentCanonical = canonicalPageUrl(lastHref);
         var isMutating = false;
+        var totalCreated = 0;
+
+        if (debugMode) {
+          enableDebugHighlight(document);
+        }
 
         function applyToRoots(targetNodes) {
           if (window.location.href !== lastHref) {
             lastHref = window.location.href;
             currentCanonical = canonicalPageUrl(lastHref);
             state = { keys: Object.create(null), urls: Object.create(null) };
+            totalCreated = 0;
           }
 
           isMutating = true;
           try {
             var nodes = targetNodes || getRoots(document, config.rootSelector);
-            runOnNodes(nodes, matcher, state, currentCanonical, config);
+            totalCreated += runOnNodes(nodes, matcher, state, currentCanonical, config);
           } finally {
             isMutating = false;
           }
@@ -497,6 +554,16 @@
 
         function start() {
           applyToRoots();
+
+          if (debugMode && typeof console !== 'undefined' && console.info) {
+            console.info('[autolink] Debug summary', {
+              src: fetchUrl,
+              rulesLoaded: parsed.entries.length,
+              linksCreated: totalCreated,
+              linkedKeywords: Object.keys(state.keys),
+              config: config,
+            });
+          }
 
           if (config.observe && typeof MutationObserver !== 'undefined' && document.body) {
             var pending = [];
@@ -556,6 +623,7 @@
     var config = resolveConfig(parsed.settings, overrides || {});
     var matcher = buildMatcher(parsed.entries);
     var state = { keys: Object.create(null), urls: Object.create(null) };
+    var created = 0;
 
     if (matcher && container) {
       var nodes = [container];
@@ -567,13 +635,14 @@
           nodes = [];
         }
       }
-      runOnNodes(nodes, matcher, state, canonicalPageUrl(baseHref), config);
+      created = runOnNodes(nodes, matcher, state, canonicalPageUrl(baseHref), config);
     }
 
     return {
       entries: parsed.entries,
       settings: parsed.settings,
       config: config,
+      linksCreated: created,
       linkedKeys: Object.keys(state.keys),
       linkedUrls: Object.keys(state.urls),
     };

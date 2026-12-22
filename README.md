@@ -50,14 +50,16 @@ Settings can be defined inside `links.txt` using `@directives` (recommended) or 
 | `@once-per-url` | `data-once-per-url` | *follows `@once`* | Avoid linking two synonym keywords to the same URL on one page |
 | `@target` | `data-target` | `_blank` | Anchor `target` (`none` or `""` for same tab) |
 | `@rel` | `data-rel` | `sponsored noopener noreferrer` | Anchor `rel` (`none` to omit) |
+| `@title` | `data-title` | *(empty)* | Optional hover tooltip text (e.g. `Sponsored link`) |
 | `@observe` | `data-observe` | `true` | Observe dynamic DOM/SPA updates via `MutationObserver` |
+| `@debug` | `data-debug` | `false` | Highlight links & log console summary (or append `?autolink_debug=1` to any page URL) |
 | — | `data-auto` | `true` | Set `false` to load `window.AfficionadoAutoLink` without auto-fetching `/links.txt` |
 
 ---
 
-## Styling Generated Links
+## Styling & Analytics Hooks
 
-Every generated link receives `class="autolink"` (or your custom `@class`) and `data-autolink="true"`:
+Every generated link receives `class="autolink"` (or your custom `@class`), `data-autolink="true"`, and `data-autolink-keyword="<keyword>"` (useful for tracking clicks in your own Plausible, GA4, or Clicky setup):
 
 ```css
 .autolink {
@@ -66,6 +68,8 @@ Every generated link receives `class="autolink"` (or your custom `@class`) and `
   text-underline-offset: 3px;
 }
 ```
+
+Append `?autolink_debug=1` to any page URL to highlight all auto-linked words on the page and log a summary in the browser console.
 
 ## Targeting & Exclusions
 
@@ -104,6 +108,7 @@ window.AfficionadoAutoLink.applyToContainer(element, linksTxt, overrides, pageUr
 │   └── index.html      # Visual links.txt builder & editor (https://afficionado.app/generator/)
 ├── autolink.js         # Readable source script
 ├── autolink.min.js     # Minified production script
+├── _headers            # Cache-Control headers for Cloudflare Pages / Netlify
 ├── ads.txt
 ├── robots.txt
 └── sitemap.xml
