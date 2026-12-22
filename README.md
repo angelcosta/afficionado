@@ -1,0 +1,107 @@
+# Afficionado
+
+Platform-agnostic automatic affiliate linker powered by a single `<script>` tag and a plain `links.txt` file.
+
+- **Website:** https://afficionado.app/
+- **Documentation & Live Sandbox:** https://afficionado.app/docs/
+- **Script (minified):** https://afficionado.app/autolink.min.js
+- **Script (source):** https://afficionado.app/autolink.js
+
+---
+
+## Quick Start
+
+### 1. Create `/links.txt` at your site root
+
+```txt
+# Optional settings (smart defaults if omitted)
+@exclude span.badge, .sidebar
+@class autolink
+
+# Single keyword
+Cloudflare, https://cloudflare.com
+
+# Multiple keywords sharing one URL (comma or | separated)
+WordPress hosting, WP hosting, managed WordPress, https://example.com/wp-hosting
+```
+
+### 2. Add one `<script>` tag in your `<head>`
+
+```html
+<script src="https://afficionado.app/autolink.min.js" defer></script>
+```
+
+---
+
+## Configuration Reference
+
+Settings can be defined inside `links.txt` using `@directives` (recommended) or overridden on the `<script>` tag with `data-*` attributes.
+
+**Precedence:** `<script data-*>` → `links.txt @directive` → Built-in default.
+
+| `links.txt` directive | `<script>` attribute | Default | Description |
+| --- | --- | --- | --- |
+| — | `data-src` | `/links.txt` | Path or full `https://` URL to your keyword file (remote hosts must send CORS `Access-Control-Allow-Origin: *`) |
+| `@include` / `@root` | `data-include` / `data-root` | `body` | CSS selector allowlist (e.g. `p, li` or `article p`) |
+| `@exclude` | `data-exclude` | *(empty)* | CSS selector blacklist (e.g. `span, .sidebar, div.card`) |
+| `@class` | `data-class` | `autolink` | CSS class added to generated links (`none` to omit) |
+| `@once` | `data-once` | `true` | Link only the first occurrence per keyword (`false` links all) |
+| `@once-per-url` | `data-once-per-url` | *follows `@once`* | Avoid linking two synonym keywords to the same URL on one page |
+| `@target` | `data-target` | `_blank` | Anchor `target` (`none` or `""` for same tab) |
+| `@rel` | `data-rel` | `sponsored noopener noreferrer` | Anchor `rel` (`none` to omit) |
+| `@observe` | `data-observe` | `true` | Observe dynamic DOM/SPA updates via `MutationObserver` |
+| — | `data-auto` | `true` | Set `false` to load `window.AfficionadoAutoLink` without auto-fetching `/links.txt` |
+
+---
+
+## Styling Generated Links
+
+Every generated link receives `class="autolink"` (or your custom `@class`) and `data-autolink="true"`:
+
+```css
+.autolink {
+  color: #b45309;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+```
+
+## Targeting & Exclusions
+
+- Automatically skips `h1`–`h6`, `nav`, `header`, `footer`, `aside`, ARIA landmarks (`navigation`, `banner`, `contentinfo`, `menu`, `menubar`), existing `<a>` links, `code`, `pre`, forms/buttons, and `contenteditable`.
+- Opt out individual elements in HTML with `data-no-autolink` or `class="no-autolink"`.
+- Avoid bare `@exclude div` (since most pages wrap main content in container `<div>`s); use specific selectors like `div.card` or an allowlist like `@include p, li`.
+
+## Remote & Multi-Site Hosting
+
+Host one `links.txt` file on any CORS-enabled host (GitHub Raw, GitHub Gist raw, jsDelivr, Cloudflare R2/Pages with `Access-Control-Allow-Origin: *`) and point multiple websites to it:
+
+```html
+<script
+  src="https://afficionado.app/autolink.min.js"
+  data-src="https://gist.githubusercontent.com/USER/GIST_ID/raw/links.txt"
+  defer
+></script>
+```
+
+## Programmatic API
+
+Load with `data-auto="false"` and run on any container element:
+
+```js
+window.AfficionadoAutoLink.applyToContainer(element, linksTxt, overrides, pageUrl);
+```
+
+## Repository Structure
+
+```text
+.
+├── index.html          # Landing page (https://afficionado.app/)
+├── docs/
+│   └── index.html      # Full documentation & live sandbox (https://afficionado.app/docs/)
+├── autolink.js         # Readable source script
+├── autolink.min.js     # Minified production script
+├── ads.txt
+├── robots.txt
+└── sitemap.xml
+```

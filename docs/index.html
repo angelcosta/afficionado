@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documentation — Afficionado Auto-Linker</title>
+  <meta name="description"
+    content="Complete documentation for Afficionado: quick start, live sandbox, links.txt format, @settings directives, CSS styling, platform guides, remote hosting (CORS), and troubleshooting." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Sora', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            gold: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            },
+            ink: {
+              50: '#f9f9f8',
+              100: '#f0efed',
+              200: '#e2e1dd',
+              300: '#c8c7c2',
+              400: '#9e9d97',
+              500: '#6b6a65',
+              700: '#2e2d2a',
+              900: '#0f0e0c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Sora', sans-serif;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Offset anchor jumps below sticky header */
+    section[id] {
+      scroll-margin-top: 5rem;
+    }
+
+    /* Sandbox preview styles */
+    #sandbox-preview a[data-autolink="true"] {
+      color: #b45309;
+      background-color: #fef3c7;
+      border-bottom: 2px solid #f59e0b;
+      padding: 0 3px;
+      border-radius: 3px;
+      text-decoration: none;
+      font-weight: 500;
+      transition: background-color 0.15s ease;
+    }
+
+    #sandbox-preview a[data-autolink="true"]:hover {
+      background-color: #fde68a;
+    }
+
+    #sandbox-preview a:not([data-autolink="true"]) {
+      color: #2563eb;
+      text-decoration: underline;
+    }
+
+    #sandbox-preview .badge {
+      display: inline-block;
+      background: #f0efed;
+      color: #2e2d2a;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      border: 1px solid #e2e1dd;
+    }
+
+    #sandbox-preview .sidebar {
+      margin-top: 0.85rem;
+      padding: 0.65rem 0.85rem;
+      background: #f9f9f8;
+      border: 1px dashed #c8c7c2;
+      border-radius: 0.5rem;
+      font-size: 0.82rem;
+      color: #6b6a65;
+    }
+
+    .toc-link.active {
+      color: #0f0e0c;
+      font-weight: 600;
+      border-left-color: #d97706;
+    }
+  </style>
+  <!-- Load production engine in manual mode for the live sandbox -->
+  <script src="/autolink.min.js" data-auto="false"></script>
+  <script async data-id="101511123" src="//static.getclicky.com/js"></script>
+  <noscript><p><img alt="Clicky" width="1" height="1" src="//in.getclicky.com/101511123ns.gif" /></p></noscript>
+  <!-- Privacy-friendly analytics by Plausible -->
+  <script async src="https://api.netmundo.com.br/js/pa-9T2GtwW-KA93sqFrbdBTJ.js"></script>
+  <script>
+    window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments) }, plausible.init = plausible.init || function (i) { plausible.o = i || {} };
+    plausible.init()
+  </script>
+</head>
+
+<body class="bg-white text-ink-900 antialiased">
+
+  <!-- ───────── NAV ───────── -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-sm border-b border-ink-100">
+    <div class="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="/" class="font-display font-bold text-lg tracking-tight text-ink-900">
+          afficionado<span class="text-gold-600">.</span>
+        </a>
+        <span class="text-ink-200">/</span>
+        <span class="text-sm font-medium text-ink-500">Docs</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="/autolink.js" target="_blank" rel="noopener noreferrer"
+          class="text-sm font-medium text-ink-500 hover:text-ink-900 transition-colors hidden sm:inline">
+          Script source
+        </a>
+        <a href="#sandbox"
+          class="text-sm font-medium bg-ink-900 text-white px-4 py-2 rounded-md hover:bg-ink-700 transition-colors">
+          Try sandbox
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ───────── DOCS LAYOUT ───────── -->
+  <div class="max-w-6xl mx-auto px-6 py-12 lg:py-16 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14">
+
+    <!-- Sticky Sidebar TOC (Desktop) -->
+    <aside class="hidden lg:block">
+      <nav aria-label="Documentation sections" class="sticky top-24 space-y-1">
+        <p class="text-xs font-semibold uppercase tracking-wider text-ink-400 mb-3 px-3">On this page</p>
+        <a href="#quick-start"
+          class="toc-link block text-sm text-ink-500 hover:text-ink-900 py-1.5 px-3 border-l-2 border-transparent transition-colors">Quick
+          start</a>
+        <a href="#sandbox"
+          class="toc-link block text-sm text-ink-500 hover:text-ink-900 py-1.5 px-3 border-l-2 border-transparent transition-colors">Live
+          sandbox</a>
+        <a href="#links-format"
+          class="toc-link block text-sm text-ink-500 hover:text-ink-900 py-1.5 px-3 border-l-2 border-transparent transition-colors">links.txt
+          format</a>
+        <a href="#configuration"
+          class="toc-link block text-sm text-ink-500 hover:text-ink-900 py-1.5 px-3 border-l-2 border-transparent transition-colors">Configuration</a>
+        <a href="#targeting"
+          class="toc-link block text-sm text-ink-500 hover:text-ink-900 py-1.5 px-3 border-l-2 border-transparent transition-colors">Include
+          &amp; exclude</a>
+        <a href="#styling"
+          class="toc-link block text-sm text-ink-500 hover:text-ink-900 py-1.5 px-3 border-l-2 border-transparent transition-colors">Styling
+          links</a>
+        <a href="#platforms"
+          class="toc-link block text-sm text-ink-500 hover:text-ink-900 py-1.5 px-3 border-l-2 border-transparent transition-colors">Platform
+          guides</a>
+        <a href="#remote-hosting"
+          class="toc-link block text-sm text-ink-500 hover:text-ink-900 py-1.5 px-3 border-l-2 border-transparent transition-colors">Remote
+          &amp; multi-site</a>
+        <a href="#troubleshooting"
+          class="toc-link block text-sm text-ink-500 hover:text-ink-900 py-1.5 px-3 border-l-2 border-transparent transition-colors">Troubleshooting</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="min-w-0 space-y-16">
+
+      <!-- Page Title -->
+      <div class="border-b border-ink-100 pb-10">
+        <p class="text-sm font-medium text-gold-600 tracking-wide uppercase mb-3">Documentation</p>
+        <h1 class="font-display font-bold text-3xl sm:text-4xl text-ink-900 tracking-tight mb-4">
+          Afficionado Auto-Linker
+        </h1>
+        <p class="text-base sm:text-lg text-ink-500 leading-relaxed max-w-2xl">
+          Turn keywords on any website into affiliate links using a single <code
+            class="bg-ink-100 text-ink-700 px-1.5 py-0.5 rounded text-sm font-mono">&lt;script&gt;</code> tag and a
+          plain <code class="bg-ink-100 text-ink-700 px-1.5 py-0.5 rounded text-sm font-mono">links.txt</code> file.
+          Zero dependencies, works on every platform.
+        </p>
+
+        <!-- Mobile section jump links -->
+        <div class="flex flex-wrap gap-2 mt-6 lg:hidden">
+          <a href="#quick-start" class="text-xs font-medium bg-ink-50 border border-ink-200 px-3 py-1.5 rounded-md text-ink-700">Quick start</a>
+          <a href="#sandbox" class="text-xs font-medium bg-gold-50 border border-gold-400/40 px-3 py-1.5 rounded-md text-gold-700">Live sandbox</a>
+          <a href="#links-format" class="text-xs font-medium bg-ink-50 border border-ink-200 px-3 py-1.5 rounded-md text-ink-700">links.txt format</a>
+          <a href="#configuration" class="text-xs font-medium bg-ink-50 border border-ink-200 px-3 py-1.5 rounded-md text-ink-700">Configuration</a>
+          <a href="#platforms" class="text-xs font-medium bg-ink-50 border border-ink-200 px-3 py-1.5 rounded-md text-ink-700">Platforms</a>
+          <a href="#troubleshooting" class="text-xs font-medium bg-ink-50 border border-ink-200 px-3 py-1.5 rounded-md text-ink-700">Troubleshooting</a>
+        </div>
+      </div>
+
+      <!-- ───────── 1. QUICK START ───────── -->
+      <section id="quick-start" class="space-y-6">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-ink-900 mb-2">Quick start</h2>
+          <p class="text-ink-500 text-sm leading-relaxed">You only need two things: a keyword file and one script tag.</p>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-sm font-semibold text-ink-900">1. Create <code
+              class="bg-ink-100 px-1.5 py-0.5 rounded font-mono text-xs">/links.txt</code> at your website's root</p>
+          <div class="bg-ink-900 rounded-xl overflow-hidden border border-ink-700">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-ink-700">
+              <span class="text-xs font-mono text-ink-400">https://yoursite.com/links.txt</span>
+              <button type="button" data-copy="qs-txt"
+                class="copy-btn text-xs font-mono text-ink-400 hover:text-gold-400 transition-colors">Copy</button>
+            </div>
+            <pre id="qs-txt"
+              class="font-mono text-sm p-5 leading-relaxed overflow-x-auto text-white"><span class="text-ink-400"># Format: keyword, https://destination-url</span>
+keyword1, <span class="text-green-300">https://example.com</span>
+WordPress hosting, WP hosting, <span class="text-green-300">https://example.com/wp-hosting</span></pre>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-sm font-semibold text-ink-900">2. Add the script tag inside your site's <code
+              class="bg-ink-100 px-1.5 py-0.5 rounded font-mono text-xs">&lt;head&gt;</code></p>
+          <div class="bg-ink-900 rounded-xl overflow-hidden border border-ink-700">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-ink-700">
+              <span class="text-xs font-mono text-ink-400">HTML</span>
+              <button type="button" data-copy="qs-html"
+                class="copy-btn text-xs font-mono text-ink-400 hover:text-gold-400 transition-colors">Copy</button>
+            </div>
+            <pre id="qs-html"
+              class="font-mono text-sm p-5 leading-relaxed overflow-x-auto text-white"><span class="text-gold-400">&lt;script</span> <span class="text-blue-300">src</span>=<span class="text-green-300">"https://afficionado.app/autolink.min.js"</span> <span class="text-blue-300">defer</span><span class="text-gold-400">&gt;&lt;/script&gt;</span></pre>
+          </div>
+          <p class="text-xs text-ink-500">
+            Prefer the unminified source for auditing? Use <code
+              class="bg-ink-100 px-1.5 py-0.5 rounded font-mono">https://afficionado.app/autolink.js</code> instead.
+          </p>
+        </div>
+      </section>
+
+      <!-- ───────── 2. LIVE SANDBOX ───────── -->
+      <section id="sandbox" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+          <div>
+            <h2 class="font-display font-bold text-2xl text-ink-900 mb-2">Try it live</h2>
+            <p class="text-ink-500 text-sm leading-relaxed">Edit <code
+                class="bg-ink-100 px-1 rounded font-mono text-xs">links.txt</code> below to test real-time matching,
+              <code class="bg-ink-100 px-1 rounded font-mono text-xs">@include</code> / <code
+                class="bg-ink-100 px-1 rounded font-mono text-xs">@exclude</code>, multi-keyword lines, and
+              deduplication using the exact production engine.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" role="group" aria-label="Sandbox presets">
+            <button type="button" data-preset="default"
+              class="preset-btn text-xs font-medium px-2.5 py-1.5 rounded-md bg-ink-900 text-white transition-colors">Default</button>
+            <button type="button" data-preset="dedup"
+              class="preset-btn text-xs font-medium px-2.5 py-1.5 rounded-md bg-ink-100 text-ink-700 hover:bg-ink-200 transition-colors">Allow
+              per-keyword</button>
+            <button type="button" data-preset="include"
+              class="preset-btn text-xs font-medium px-2.5 py-1.5 rounded-md bg-ink-100 text-ink-700 hover:bg-ink-200 transition-colors">Only
+              &lt;p&gt;</button>
+            <button type="button" data-preset="all"
+              class="preset-btn text-xs font-medium px-2.5 py-1.5 rounded-md bg-ink-100 text-ink-700 hover:bg-ink-200 transition-colors">Link
+              every match</button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4 items-stretch">
+          <!-- Left: links.txt editor -->
+          <div class="bg-ink-900 rounded-xl overflow-hidden border border-ink-700 flex flex-col">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-ink-700">
+              <span class="text-xs font-mono text-ink-300">links.txt (editable)</span>
+              <span class="text-[11px] font-mono text-gold-400">Live engine</span>
+            </div>
+            <textarea id="sandbox-links" spellcheck="false" rows="11"
+              aria-label="Editable links.txt configuration"
+              class="w-full flex-1 bg-ink-900 text-ink-100 font-mono text-xs sm:text-sm p-4 leading-relaxed focus:outline-none resize-y"></textarea>
+          </div>
+
+          <!-- Right: rendered output -->
+          <div class="bg-white rounded-xl overflow-hidden border border-ink-200 flex flex-col">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-ink-50 border-b border-ink-200">
+              <span class="text-xs font-medium text-ink-700">Preview page</span>
+              <div class="flex items-center gap-1">
+                <button type="button" id="view-rendered-btn"
+                  class="text-xs font-medium px-2.5 py-1 rounded bg-white border border-ink-200 text-ink-900 shadow-sm">Rendered</button>
+                <button type="button" id="view-html-btn"
+                  class="text-xs font-medium px-2.5 py-1 rounded text-ink-500 hover:text-ink-900">HTML</button>
+              </div>
+            </div>
+
+            <div id="sandbox-preview" class="p-5 text-sm text-ink-700 leading-relaxed flex-1 space-y-3"></div>
+            <pre id="sandbox-html-out"
+              class="hidden p-4 bg-ink-900 text-ink-100 font-mono text-xs leading-relaxed overflow-x-auto flex-1 whitespace-pre-wrap break-all"></pre>
+
+            <div
+              class="px-4 py-2.5 bg-ink-50 border-t border-ink-200 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-500">
+              <span id="sandbox-stats" class="font-mono">0 links created</span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-gold-100 border border-gold-500 inline-block"></span>
+                Auto-linked
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────── 3. LINKS.TXT FORMAT ───────── -->
+      <section id="links-format" class="space-y-6">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-ink-900 mb-2"><code class="font-mono">links.txt</code> format</h2>
+          <p class="text-ink-500 text-sm leading-relaxed">
+            Each non-empty line maps one or more keywords to a destination URL. Blank lines and lines starting with
+            <code class="bg-ink-100 px-1 rounded font-mono text-xs">#</code> are ignored.
+          </p>
+        </div>
+
+        <div class="bg-ink-900 rounded-xl overflow-hidden border border-ink-700">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-ink-700">
+            <span class="text-xs font-mono text-ink-400">Example links.txt</span>
+            <button type="button" data-copy="format-example"
+              class="copy-btn text-xs font-mono text-ink-400 hover:text-gold-400 transition-colors">Copy</button>
+          </div>
+          <pre id="format-example"
+            class="font-mono text-sm p-5 leading-relaxed overflow-x-auto text-white"><span class="text-ink-400"># Optional settings at the top</span>
+<span class="text-blue-300">@exclude</span> <span class="text-gold-400">span.badge, .sidebar</span>
+<span class="text-blue-300">@class</span> <span class="text-gold-400">autolink</span>
+
+<span class="text-ink-400"># Single keyword</span>
+Cloudflare, <span class="text-green-300">https://cloudflare.com</span>
+
+<span class="text-ink-400"># Multiple keywords sharing one URL (comma or | separated)</span>
+WordPress hosting, WP hosting, managed WordPress, <span class="text-green-300">https://example.com/wp-hosting</span>
+email marketing | newsletter tool, <span class="text-green-300">https://example.com/email</span>
+
+<span class="text-ink-400"># Internal relative paths &amp; accented Unicode words work too</span>
+café especial, <span class="text-green-300">/guia/cafe-especial</span></pre>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="bg-ink-50 border border-ink-200 rounded-xl p-5">
+            <h3 class="font-semibold text-sm text-ink-900 mb-2">Smart matching rules</h3>
+            <ul class="text-xs text-ink-500 space-y-1.5 leading-relaxed list-disc pl-4">
+              <li><strong class="text-ink-700">Longest phrase wins:</strong> <code class="font-mono">WordPress hosting</code> matches before <code class="font-mono">WordPress</code>.</li>
+              <li><strong class="text-ink-700">Whole words only:</strong> <code class="font-mono">cat</code> won't link inside <code class="font-mono">category</code>; supports Unicode accents.</li>
+              <li><strong class="text-ink-700">Preserves casing:</strong> Matching is case-insensitive, while your page's original capitalization stays intact.</li>
+            </ul>
+          </div>
+          <div class="bg-ink-50 border border-ink-200 rounded-xl p-5">
+            <h3 class="font-semibold text-sm text-ink-900 mb-2">Built-in safety &amp; deduplication</h3>
+            <ul class="text-xs text-ink-500 space-y-1.5 leading-relaxed list-disc pl-4">
+              <li><strong class="text-ink-700">No self-links:</strong> Keywords pointing to the current page URL are skipped automatically.</li>
+              <li><strong class="text-ink-700">Safe URLs only:</strong> Only <code class="font-mono">http://</code>, <code class="font-mono">https://</code>, and relative <code class="font-mono">/paths</code> are allowed (<code class="font-mono">javascript:</code> is blocked).</li>
+              <li><strong class="text-ink-700">Once per URL:</strong> By default, two synonym keywords for the same URL won't double-link on one page.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────── 4. CONFIGURATION REFERENCE ───────── -->
+      <section id="configuration" class="space-y-6">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-ink-900 mb-2">Configuration reference</h2>
+          <p class="text-ink-500 text-sm leading-relaxed">
+            Settings can live inside <code class="bg-ink-100 px-1 rounded font-mono text-xs">links.txt</code> as
+            <code class="bg-ink-100 px-1 rounded font-mono text-xs">@directives</code> (recommended — edit once without
+            touching your HTML) or as <code class="bg-ink-100 px-1 rounded font-mono text-xs">data-*</code> attributes
+            on the <code class="bg-ink-100 px-1 rounded font-mono text-xs">&lt;script&gt;</code> tag.
+          </p>
+        </div>
+
+        <div class="bg-gold-50 border border-gold-400/40 rounded-xl px-5 py-4 text-xs text-ink-700 leading-relaxed">
+          <strong class="text-ink-900">Priority order:</strong> Explicit <code
+            class="bg-white px-1 rounded font-mono">&lt;script data-*&gt;</code> attribute &rarr; <code
+            class="bg-white px-1 rounded font-mono">@directive</code> in <code
+            class="bg-white px-1 rounded font-mono">links.txt</code> &rarr; Built-in default. Use <code
+            class="bg-white px-1 rounded font-mono">none</code> to clear <code
+            class="bg-white px-1 rounded font-mono">@target</code> or <code
+            class="bg-white px-1 rounded font-mono">@rel</code>.
+        </div>
+
+        <div class="overflow-x-auto border border-ink-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-ink-50 border-b border-ink-200 text-ink-700">
+                <th class="py-3 px-4 font-semibold">links.txt directive</th>
+                <th class="py-3 px-4 font-semibold">Script attribute</th>
+                <th class="py-3 px-4 font-semibold">Default</th>
+                <th class="py-3 px-4 font-semibold">Description</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-ink-100 text-ink-600">
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-400">&mdash;</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-src</td>
+                <td class="py-3 px-4 font-mono text-xs">/links.txt</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Path or full <code class="font-mono">https://</code> URL to your keyword file.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@include</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-include / data-root</td>
+                <td class="py-3 px-4 font-mono text-xs">body</td>
+                <td class="py-3 px-4 text-xs text-ink-500">CSS selector allowlist (e.g. <code class="font-mono">p, li</code> or <code class="font-mono">article p</code>).</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@exclude</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-exclude</td>
+                <td class="py-3 px-4 font-mono text-xs">(empty)</td>
+                <td class="py-3 px-4 text-xs text-ink-500">CSS selector blacklist (e.g. <code class="font-mono">span, .sidebar, div.card</code>).</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@class</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-class</td>
+                <td class="py-3 px-4 font-mono text-xs">autolink</td>
+                <td class="py-3 px-4 text-xs text-ink-500">CSS class added to every generated link (set <code class="font-mono">none</code> to omit).</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@once</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-once</td>
+                <td class="py-3 px-4 font-mono text-xs">true</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Link only the first occurrence per keyword (<code class="font-mono">false</code> links every match).</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@once-per-url</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-once-per-url</td>
+                <td class="py-3 px-4 font-mono text-xs">follows @once</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Prevent synonym keywords from linking to the same URL twice on one page.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@target</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-target</td>
+                <td class="py-3 px-4 font-mono text-xs">_blank</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Anchor target attribute. Set <code class="font-mono">none</code> (or <code class="font-mono">""</code>) to open in the same tab.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@rel</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-rel</td>
+                <td class="py-3 px-4 font-mono text-xs">sponsored noopener noreferrer</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Anchor <code class="font-mono">rel</code> attribute. Set <code class="font-mono">none</code> to omit.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@observe</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-observe</td>
+                <td class="py-3 px-4 font-mono text-xs">true</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Watch dynamic DOM updates for React, Next.js, and infinite scroll.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ───────── 5. INCLUDE & EXCLUDE ───────── -->
+      <section id="targeting" class="space-y-6">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-ink-900 mb-2">Including &amp; excluding elements</h2>
+          <p class="text-ink-500 text-sm leading-relaxed">
+            Out of the box, Afficionado automatically skips <code class="bg-ink-100 px-1 rounded font-mono text-xs">h1</code>–<code
+              class="bg-ink-100 px-1 rounded font-mono text-xs">h6</code>, <code
+              class="bg-ink-100 px-1 rounded font-mono text-xs">nav</code>, <code
+              class="bg-ink-100 px-1 rounded font-mono text-xs">header</code>, <code
+              class="bg-ink-100 px-1 rounded font-mono text-xs">footer</code>, <code
+              class="bg-ink-100 px-1 rounded font-mono text-xs">aside</code>, ARIA navigation/banner/contentinfo
+            landmarks, existing <code class="bg-ink-100 px-1 rounded font-mono text-xs">&lt;a&gt;</code> tags,
+            <code class="bg-ink-100 px-1 rounded font-mono text-xs">code</code>/<code
+              class="bg-ink-100 px-1 rounded font-mono text-xs">pre</code>, forms, buttons, and <code
+              class="bg-ink-100 px-1 rounded font-mono text-xs">contenteditable</code> regions.
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="bg-ink-50 border border-ink-200 rounded-xl p-5 space-y-2">
+            <h3 class="font-semibold text-sm text-ink-900">Allowlist specific tags</h3>
+            <p class="text-xs text-ink-500 leading-relaxed">Only scan paragraphs and list items inside articles:</p>
+            <pre class="bg-ink-900 text-ink-100 font-mono text-xs p-3 rounded-lg overflow-x-auto"><span class="text-blue-300">@include</span> <span class="text-gold-400">article p, article li</span></pre>
+          </div>
+          <div class="bg-ink-50 border border-ink-200 rounded-xl p-5 space-y-2">
+            <h3 class="font-semibold text-sm text-ink-900">Blacklist tags or selectors</h3>
+            <p class="text-xs text-ink-500 leading-relaxed">Skip specific inline tags, cards, or widgets:</p>
+            <pre class="bg-ink-900 text-ink-100 font-mono text-xs p-3 rounded-lg overflow-x-auto"><span class="text-blue-300">@exclude</span> <span class="text-gold-400">span, blockquote, .sidebar, div.card</span></pre>
+          </div>
+        </div>
+
+        <div class="bg-ink-50 border border-ink-200 rounded-xl p-5 space-y-2 text-xs text-ink-600 leading-relaxed">
+          <p><strong class="text-ink-900">Per-element opt-out:</strong> Add <code
+              class="bg-white border border-ink-200 px-1.5 py-0.5 rounded font-mono">data-no-autolink</code> or
+            <code class="bg-white border border-ink-200 px-1.5 py-0.5 rounded font-mono">class="no-autolink"</code> to
+            any HTML element to prevent linking inside it.</p>
+          <p><strong class="text-ink-900">Tip about excluding <code class="font-mono">div</code>:</strong> Avoid
+            writing bare <code class="bg-white border border-ink-200 px-1 rounded font-mono">@exclude div</code> —
+            most pages wrap their entire content inside container <code class="font-mono">&lt;div&gt;</code> tags, so
+            excluding all divs skips the whole page. Target specific classes like <code
+              class="bg-white border border-ink-200 px-1 rounded font-mono">div.promo</code> or use <code
+              class="bg-white border border-ink-200 px-1 rounded font-mono">@include p, li</code> instead.</p>
+        </div>
+      </section>
+
+      <!-- ───────── 6. STYLING LINKS ───────── -->
+      <section id="styling" class="space-y-5">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-ink-900 mb-2">Styling generated links</h2>
+          <p class="text-ink-500 text-sm leading-relaxed">
+            Every auto-generated link receives <code class="bg-ink-100 px-1 rounded font-mono text-xs">class="autolink"</code>
+            (customizable via <code class="bg-ink-100 px-1 rounded font-mono text-xs">@class</code>) and
+            <code class="bg-ink-100 px-1 rounded font-mono text-xs">data-autolink="true"</code>. Style them in your
+            site's stylesheet:
+          </p>
+        </div>
+
+        <div class="bg-ink-900 rounded-xl overflow-hidden border border-ink-700">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-ink-700">
+            <span class="text-xs font-mono text-ink-400">CSS</span>
+            <button type="button" data-copy="css-example"
+              class="copy-btn text-xs font-mono text-ink-400 hover:text-gold-400 transition-colors">Copy</button>
+          </div>
+          <pre id="css-example"
+            class="font-mono text-sm p-5 leading-relaxed overflow-x-auto text-white"><span class="text-gold-400">.autolink</span> {
+  <span class="text-blue-300">color</span>: <span class="text-green-300">#b45309</span>;
+  <span class="text-blue-300">text-decoration</span>: underline;
+  <span class="text-blue-300">text-decoration-style</span>: dotted;
+  <span class="text-blue-300">text-underline-offset</span>: 3px;
+}
+
+<span class="text-ink-400">/* Optional subtle external arrow */</span>
+<span class="text-gold-400">.autolink::after</span> {
+  <span class="text-blue-300">content</span>: <span class="text-green-300">" ↗"</span>;
+  <span class="text-blue-300">font-size</span>: 0.75em;
+  <span class="text-blue-300">opacity</span>: 0.7;
+}</pre>
+        </div>
+      </section>
+
+      <!-- ───────── 7. PLATFORM GUIDES ───────── -->
+      <section id="platforms" class="space-y-5">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-ink-900 mb-2">Platform setup guides</h2>
+          <p class="text-ink-500 text-sm leading-relaxed">Pick your platform for exact installation steps.</p>
+        </div>
+
+        <div class="border border-ink-200 rounded-xl overflow-hidden">
+          <div class="flex flex-wrap border-b border-ink-200 bg-ink-50 px-2 pt-2 gap-1" role="tablist"
+            aria-label="Platform guides">
+            <button type="button" data-platform="wordpress" role="tab" aria-selected="true"
+              class="platform-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-t-lg bg-white border border-b-0 border-ink-200 text-ink-900">WordPress</button>
+            <button type="button" data-platform="webflow" role="tab" aria-selected="false"
+              class="platform-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-t-lg text-ink-500 hover:text-ink-900">Webflow</button>
+            <button type="button" data-platform="shopify" role="tab" aria-selected="false"
+              class="platform-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-t-lg text-ink-500 hover:text-ink-900">Shopify</button>
+            <button type="button" data-platform="ghost" role="tab" aria-selected="false"
+              class="platform-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-t-lg text-ink-500 hover:text-ink-900">Ghost</button>
+            <button type="button" data-platform="static" role="tab" aria-selected="false"
+              class="platform-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-t-lg text-ink-500 hover:text-ink-900">Static
+              / Next.js</button>
+          </div>
+
+          <div class="p-6 text-sm text-ink-600 leading-relaxed">
+            <div data-platform-panel="wordpress" class="space-y-3">
+              <ol class="list-decimal pl-5 space-y-2">
+                <li>Upload <code class="bg-ink-100 px-1 rounded font-mono text-xs">links.txt</code> into your site's
+                  root folder (usually <code class="bg-ink-100 px-1 rounded font-mono text-xs">public_html/</code> via
+                  cPanel File Manager, SFTP, or host file manager) so <code
+                    class="bg-ink-100 px-1 rounded font-mono text-xs">https://yoursite.com/links.txt</code> loads.</li>
+                <li>Add <code
+                    class="bg-ink-100 px-1 rounded font-mono text-xs">&lt;script src="https://afficionado.app/autolink.min.js" defer&gt;&lt;/script&gt;</code>
+                  to your site header using <strong>WPCode</strong> (Code Snippets &rarr; Header &amp; Footer) or your
+                  theme's <code class="bg-ink-100 px-1 rounded font-mono text-xs">header.php</code>.</li>
+                <li>Optional tip: add <code class="bg-ink-100 px-1 rounded font-mono text-xs">@include .entry-content p, .entry-content li</code>
+                  at the top of <code class="font-mono text-xs">links.txt</code> to limit links strictly to post bodies.</li>
+              </ol>
+            </div>
+
+            <div data-platform-panel="webflow" class="hidden space-y-3">
+              <p class="text-xs bg-gold-50 border border-gold-400/40 rounded-lg px-3.5 py-2.5 text-ink-700">
+                <strong>Note:</strong> Webflow does not allow uploading arbitrary <code class="font-mono">.txt</code>
+                files to the root directory — host your <code class="font-mono">links.txt</code> remotely (e.g. a
+                public GitHub Gist raw URL or Cloudflare R2) and pass it with <code class="font-mono">data-src</code>.
+              </p>
+              <ol class="list-decimal pl-5 space-y-2">
+                <li>Host your <code class="bg-ink-100 px-1 rounded font-mono text-xs">links.txt</code> on any
+                  CORS-enabled URL (see <a href="#remote-hosting" class="text-gold-700 underline">Remote hosting</a>).</li>
+                <li>In Webflow, go to <strong>Site Settings &rarr; Custom Code &rarr; Head Code</strong>.</li>
+                <li>Paste: <code
+                    class="bg-ink-100 px-1 rounded font-mono text-xs">&lt;script src="https://afficionado.app/autolink.min.js" data-src="https://your-cors-host/links.txt" defer&gt;&lt;/script&gt;</code>
+                  and publish.</li>
+              </ol>
+            </div>
+
+            <div data-platform-panel="shopify" class="hidden space-y-3">
+              <ol class="list-decimal pl-5 space-y-2">
+                <li>Host <code class="bg-ink-100 px-1 rounded font-mono text-xs">links.txt</code> on a CORS-enabled URL
+                  (such as GitHub Gist raw or Cloudflare R2) since Shopify doesn't expose custom root text files.</li>
+                <li>In Shopify Admin, go to <strong>Online Store &rarr; Themes &rarr; Edit code &rarr; layout/theme.liquid</strong>.</li>
+                <li>Paste the script tag with <code class="bg-ink-100 px-1 rounded font-mono text-xs">data-src</code>
+                  right before <code class="bg-ink-100 px-1 rounded font-mono text-xs">&lt;/head&gt;</code> and save.</li>
+                <li>Tip: add <code class="bg-ink-100 px-1 rounded font-mono text-xs">@include .article-template__content p, .rte p</code>
+                  so product prices and cart UI aren't touched.</li>
+              </ol>
+            </div>
+
+            <div data-platform-panel="ghost" class="hidden space-y-3">
+              <ol class="list-decimal pl-5 space-y-2">
+                <li>Host <code class="bg-ink-100 px-1 rounded font-mono text-xs">links.txt</code> at your root (self-hosted
+                  Ghost) or on a CORS-enabled remote URL (Ghost Pro).</li>
+                <li>In Ghost Admin, open <strong>Settings &rarr; Code injection &rarr; Site Header</strong>.</li>
+                <li>Paste the <code class="bg-ink-100 px-1 rounded font-mono text-xs">&lt;script&gt;</code> tag and click
+                  <strong>Save</strong>.</li>
+              </ol>
+            </div>
+
+            <div data-platform-panel="static" class="hidden space-y-3">
+              <ol class="list-decimal pl-5 space-y-2">
+                <li>Place <code class="bg-ink-100 px-1 rounded font-mono text-xs">links.txt</code> in your project root
+                  (for plain HTML / Cloudflare Pages / Netlify) or inside <code
+                    class="bg-ink-100 px-1 rounded font-mono text-xs">public/links.txt</code> (for Next.js, Vite, Astro,
+                  Hugo).</li>
+                <li>Add <code
+                    class="bg-ink-100 px-1 rounded font-mono text-xs">&lt;script src="https://afficionado.app/autolink.min.js" defer&gt;&lt;/script&gt;</code>
+                  in your root HTML template or layout <code class="font-mono text-xs">&lt;head&gt;</code>.</li>
+                <li>Client-side route transitions in SPAs (React, Next.js, Vue) are detected automatically via
+                  <code class="font-mono text-xs">MutationObserver</code>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────── 8. REMOTE & MULTI-SITE HOSTING ───────── -->
+      <section id="remote-hosting" class="space-y-5">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-ink-900 mb-2">Remote &amp; multi-site hosting (CORS)</h2>
+          <p class="text-ink-500 text-sm leading-relaxed">
+            Running multiple websites, or using a platform that doesn't allow root <code
+              class="bg-ink-100 px-1 rounded font-mono text-xs">.txt</code> files? Host a single <code
+              class="bg-ink-100 px-1 rounded font-mono text-xs">links.txt</code> once and point every site to it with
+            <code class="bg-ink-100 px-1 rounded font-mono text-xs">data-src</code>:
+          </p>
+        </div>
+
+        <div class="bg-ink-900 rounded-xl overflow-hidden border border-ink-700">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-ink-700">
+            <span class="text-xs font-mono text-ink-400">Multi-site snippet</span>
+            <button type="button" data-copy="remote-html"
+              class="copy-btn text-xs font-mono text-ink-400 hover:text-gold-400 transition-colors">Copy</button>
+          </div>
+          <pre id="remote-html"
+            class="font-mono text-sm p-5 leading-relaxed overflow-x-auto text-white"><span class="text-gold-400">&lt;script</span>
+  <span class="text-blue-300">src</span>=<span class="text-green-300">"https://afficionado.app/autolink.min.js"</span>
+  <span class="text-blue-300">data-src</span>=<span class="text-green-300">"https://gist.githubusercontent.com/USER/GIST_ID/raw/links.txt"</span>
+  <span class="text-blue-300">defer</span>
+<span class="text-gold-400">&gt;&lt;/script&gt;</span></pre>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 text-xs">
+          <div class="bg-ink-50 border border-ink-200 rounded-xl p-5">
+            <p class="font-semibold text-ink-900 mb-2">Works out of the box (sends CORS header)</p>
+            <ul class="text-ink-500 space-y-1.5 list-disc pl-4">
+              <li><strong class="text-ink-700">GitHub Raw / GitHub Gist raw</strong> (free, easy to edit)</li>
+              <li><strong class="text-ink-700">jsDelivr</strong> (<code class="font-mono">cdn.jsdelivr.net/gh/...</code>)</li>
+              <li><strong class="text-ink-700">Cloudflare R2 / Pages</strong> (add <code class="font-mono">Access-Control-Allow-Origin: *</code>)</li>
+              <li><strong class="text-ink-700">Amazon S3 / BunnyCDN</strong> with CORS enabled</li>
+            </ul>
+          </div>
+          <div class="bg-ink-50 border border-ink-200 rounded-xl p-5">
+            <p class="font-semibold text-ink-900 mb-2">Usually blocked by browsers (no CORS)</p>
+            <ul class="text-ink-500 space-y-1.5 list-disc pl-4">
+              <li>Google Drive share links</li>
+              <li>Dropbox share links</li>
+              <li>Shared hosting domains without <code class="font-mono">Access-Control-Allow-Origin: *</code></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────── 9. TROUBLESHOOTING ───────── -->
+      <section id="troubleshooting" class="space-y-5 pb-6">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-ink-900 mb-2">Troubleshooting</h2>
+        </div>
+
+        <div class="divide-y divide-ink-200 border border-ink-200 rounded-xl bg-white">
+          <details class="group p-5" open>
+            <summary class="font-semibold text-sm text-ink-900 cursor-pointer list-none flex items-center justify-between">
+              No links are being created at all
+              <span class="text-ink-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+            </summary>
+            <p class="mt-3 text-xs sm:text-sm text-ink-500 leading-relaxed">
+              1. Open <code class="bg-ink-100 px-1 rounded font-mono text-xs">https://yoursite.com/links.txt</code>
+              directly in your browser and confirm it returns your text (HTTP 200, not a 404 HTML page).<br />
+              2. Open DevTools &rarr; <strong>Console</strong> and look for <code
+                class="bg-ink-100 px-1 rounded font-mono text-xs">[autolink] Could not load ...</code> (usually a wrong
+              path or missing CORS header on a remote host).<br />
+              3. Check your syntax: every URL must start with <code class="font-mono text-xs">https://</code>,
+              <code class="font-mono text-xs">http://</code>, or <code class="font-mono text-xs">/</code>, separated
+              from keywords by a comma.
+            </p>
+          </details>
+
+          <details class="group p-5">
+            <summary class="font-semibold text-sm text-ink-900 cursor-pointer list-none flex items-center justify-between">
+              A specific keyword wasn't linked
+              <span class="text-ink-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+            </summary>
+            <ul class="mt-3 text-xs sm:text-sm text-ink-500 leading-relaxed list-disc pl-5 space-y-1">
+              <li>It's inside an excluded tag (<code class="font-mono text-xs">h1</code>–<code class="font-mono text-xs">h6</code>,
+                <code class="font-mono text-xs">nav</code>, <code class="font-mono text-xs">header</code>,
+                <code class="font-mono text-xs">footer</code>, <code class="font-mono text-xs">code</code>, or an
+                existing <code class="font-mono text-xs">&lt;a&gt;</code>).</li>
+              <li>That keyword — or another synonym pointing to the same URL — was already linked higher up on the page
+                (see <code class="font-mono text-xs">@once</code> and <code class="font-mono text-xs">@once-per-url</code>).</li>
+              <li>The destination URL matches the current page URL (self-links are skipped).</li>
+              <li>The keyword appears inside a larger word (whole-word boundaries are enforced).</li>
+            </ul>
+          </details>
+
+          <details class="group p-5">
+            <summary class="font-semibold text-sm text-ink-900 cursor-pointer list-none flex items-center justify-between">
+              I edited links.txt but still see old links
+              <span class="text-ink-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+            </summary>
+            <p class="mt-3 text-xs sm:text-sm text-ink-500 leading-relaxed">
+              Your browser or CDN (like Cloudflare or GitHub Raw) may cache <code
+                class="bg-ink-100 px-1 rounded font-mono text-xs">links.txt</code> for a few minutes. Hard-refresh
+              (<code class="bg-ink-100 px-1 rounded font-mono text-xs">Ctrl+Shift+R</code> / <code
+                class="bg-ink-100 px-1 rounded font-mono text-xs">Cmd+Shift+R</code>) or purge cache for
+              <code class="font-mono text-xs">/links.txt</code> on your CDN.
+            </p>
+          </details>
+
+          <details class="group p-5">
+            <summary class="font-semibold text-sm text-ink-900 cursor-pointer list-none flex items-center justify-between">
+              Can I run it manually from JavaScript?
+              <span class="text-ink-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+            </summary>
+            <p class="mt-3 text-xs sm:text-sm text-ink-500 leading-relaxed">
+              Yes. Add <code class="bg-ink-100 px-1 rounded font-mono text-xs">data-auto="false"</code> to the script
+              tag to disable automatic fetching, then call <code
+                class="bg-ink-100 px-1 rounded font-mono text-xs">window.AfficionadoAutoLink.applyToContainer(element, linksText)</code>
+              whenever you want.
+            </p>
+          </details>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ───────── FOOTER ───────── -->
+  <footer class="py-10 bg-ink-50 border-t border-ink-100">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <a href="/" class="font-display font-semibold text-ink-900">
+        afficionado<span class="text-gold-600">.</span>
+      </a>
+      <p class="text-xs text-ink-400">&copy; 2026 Afficionado. All rights reserved.</p>
+      <div class="flex gap-5 text-xs text-ink-400">
+        <a href="/" class="hover:text-ink-700 transition-colors">Home</a>
+        <a href="/autolink.js" class="hover:text-ink-700 transition-colors">Script source</a>
+        <a href="/privacy" class="hover:text-ink-700 transition-colors">Privacy</a>
+        <a href="/terms" class="hover:text-ink-700 transition-colors">Terms</a>
+        <a href="mailto:hello@afficionado.app" class="hover:text-ink-700 transition-colors">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ───────── JS: Sandbox, Tabs, Copy, TOC Spy ───────── -->
+  <script>
+    // 1. Copy buttons for all code blocks
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.copy);
+        if (!target || !navigator.clipboard) return;
+        navigator.clipboard.writeText(target.textContent.trim()).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1800);
+        });
+      });
+    });
+
+    // 2. Platform tabs
+    const platformTabs = document.querySelectorAll('.platform-tab');
+    const platformPanels = document.querySelectorAll('[data-platform-panel]');
+    platformTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.platform;
+        platformTabs.forEach(t => {
+          const active = t.dataset.platform === key;
+          t.setAttribute('aria-selected', String(active));
+          t.classList.toggle('bg-white', active);
+          t.classList.toggle('border', active);
+          t.classList.toggle('border-b-0', active);
+          t.classList.toggle('border-ink-200', active);
+          t.classList.toggle('text-ink-900', active);
+          t.classList.toggle('text-ink-500', !active);
+        });
+        platformPanels.forEach(p => {
+          p.classList.toggle('hidden', p.dataset.platformPanel !== key);
+        });
+      });
+    });
+
+    // 3. Live Sandbox powered by window.AfficionadoAutoLink
+    const SAMPLE_HTML = `
+      <h3 class="font-display font-semibold text-base text-ink-900">Best WordPress hosting in 2026 (heading — skipped)</h3>
+      <p>
+        We tested WordPress hosting and WP hosting side by side. Notice how
+        <span class="badge">Cloudflare</span> inside a badge is excluded when
+        <code>@exclude span.badge</code> is active, while Cloudflare in body text still links.
+      </p>
+      <p>
+        We also love café especial, and an <a href="https://example.org">existing Cloudflare link</a> stays untouched.
+      </p>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>List item mentioning WP hosting and Cloudflare again.</li>
+      </ul>
+      <div class="sidebar">
+        <strong>Sidebar widget (.sidebar):</strong> Try Cloudflare or WordPress hosting today.
+      </div>
+    `;
+
+    const PRESETS = {
+      default: `# Smart defaults: once per keyword & once per URL\n@exclude span.badge, .sidebar\n@class autolink\n\nWordPress hosting, WP hosting, https://example.com/wp\nCloudflare, https://cloudflare.com\ncafé especial, https://example.com/cafe`,
+      dedup: `# Allow each synonym keyword to link once even for the same URL\n@once-per-url false\n@exclude span.badge, .sidebar\n\nWordPress hosting, WP hosting, https://example.com/wp\nCloudflare, https://cloudflare.com\ncafé especial, https://example.com/cafe`,
+      include: `# Only link inside <p> tags (ignores <li> and .sidebar)\n@include p\n@exclude span.badge\n\nWordPress hosting, WP hosting, https://example.com/wp\nCloudflare, https://cloudflare.com\ncafé especial, https://example.com/cafe`,
+      all: `# Link every occurrence everywhere in body text\n@once false\n@exclude span.badge\n\nWordPress hosting, WP hosting, https://example.com/wp\nCloudflare, https://cloudflare.com\ncafé especial, https://example.com/cafe`,
+    };
+
+    const linksInput = document.getElementById('sandbox-links');
+    const previewEl = document.getElementById('sandbox-preview');
+    const htmlOutEl = document.getElementById('sandbox-html-out');
+    const statsEl = document.getElementById('sandbox-stats');
+    const viewRenderedBtn = document.getElementById('view-rendered-btn');
+    const viewHtmlBtn = document.getElementById('view-html-btn');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+
+    function runSandbox() {
+      previewEl.innerHTML = SAMPLE_HTML.trim();
+      if (!window.AfficionadoAutoLink) return;
+      const result = window.AfficionadoAutoLink.applyToContainer(
+        previewEl,
+        linksInput.value,
+        {},
+        'https://demo.afficionado.app/post'
+      );
+      const created = previewEl.querySelectorAll('a[data-autolink="true"]').length;
+      statsEl.textContent = `${result.entries.length} keyword${result.entries.length === 1 ? '' : 's'} loaded · ${created} link${created === 1 ? '' : 's'} created`;
+      htmlOutEl.textContent = previewEl.innerHTML.trim();
+    }
+
+    linksInput.value = PRESETS.default;
+    runSandbox();
+    linksInput.addEventListener('input', runSandbox);
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        if (!PRESETS[key]) return;
+        linksInput.value = PRESETS[key];
+        presetBtns.forEach(b => {
+          const active = b.dataset.preset === key;
+          b.classList.toggle('bg-ink-900', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('bg-ink-100', !active);
+          b.classList.toggle('text-ink-700', !active);
+        });
+        runSandbox();
+      });
+    });
+
+    function setPreviewMode(mode) {
+      const showHtml = mode === 'html';
+      previewEl.classList.toggle('hidden', showHtml);
+      htmlOutEl.classList.toggle('hidden', !showHtml);
+      viewRenderedBtn.classList.toggle('bg-white', !showHtml);
+      viewRenderedBtn.classList.toggle('border', !showHtml);
+      viewRenderedBtn.classList.toggle('border-ink-200', !showHtml);
+      viewRenderedBtn.classList.toggle('text-ink-900', !showHtml);
+      viewRenderedBtn.classList.toggle('shadow-sm', !showHtml);
+      viewRenderedBtn.classList.toggle('text-ink-500', showHtml);
+
+      viewHtmlBtn.classList.toggle('bg-white', showHtml);
+      viewHtmlBtn.classList.toggle('border', showHtml);
+      viewHtmlBtn.classList.toggle('border-ink-200', showHtml);
+      viewHtmlBtn.classList.toggle('text-ink-900', showHtml);
+      viewHtmlBtn.classList.toggle('shadow-sm', showHtml);
+      viewHtmlBtn.classList.toggle('text-ink-500', !showHtml);
+    }
+
+    viewRenderedBtn.addEventListener('click', () => setPreviewMode('rendered'));
+    viewHtmlBtn.addEventListener('click', () => setPreviewMode('html'));
+
+    // 4. Active TOC link tracking
+    const tocLinks = document.querySelectorAll('.toc-link');
+    const sections = document.querySelectorAll('main section[id]');
+    if ('IntersectionObserver' in window && sections.length) {
+      const spy = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            tocLinks.forEach(link => {
+              link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+            });
+          }
+        });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      sections.forEach(sec => spy.observe(sec));
+    }
+  </script>
+
+</body>
+
+</html>

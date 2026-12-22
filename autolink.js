@@ -550,19 +550,55 @@
       });
   }
 
-  // Expose pure helpers for Node/test environments without polluting browser globals
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-      parseLinksFile: parseLinksFile,
-      parseLinksFileWithSettings: parseLinksFileWithSettings,
-      resolveConfig: resolveConfig,
-      buildMatcher: buildMatcher,
-      isWordBoundary: isWordBoundary,
-      processTextNode: processTextNode,
-      runOnNodes: runOnNodes,
-      canonicalPageUrl: canonicalPageUrl,
+  function applyToContainer(container, linksText, overrides, pageHref) {
+    var baseHref = pageHref || (typeof window !== 'undefined' ? window.location.href : 'https://example.com/');
+    var parsed = parseLinksFileWithSettings(linksText, baseHref);
+    var config = resolveConfig(parsed.settings, overrides || {});
+    var matcher = buildMatcher(parsed.entries);
+    var state = { keys: Object.create(null), urls: Object.create(null) };
+
+    if (matcher && container) {
+      var nodes = [container];
+      if (config.rootSelector && typeof container.querySelectorAll === 'function') {
+        try {
+          var found = container.querySelectorAll(config.rootSelector);
+          nodes = found.length ? Array.prototype.slice.call(found) : [];
+        } catch (_) {
+          nodes = [];
+        }
+      }
+      runOnNodes(nodes, matcher, state, canonicalPageUrl(baseHref), config);
+    }
+
+    return {
+      entries: parsed.entries,
+      settings: parsed.settings,
+      config: config,
+      linkedKeys: Object.keys(state.keys),
+      linkedUrls: Object.keys(state.urls),
     };
+  }
+
+  var api = {
+    parseLinksFile: parseLinksFile,
+    parseLinksFileWithSettings: parseLinksFileWithSettings,
+    resolveConfig: resolveConfig,
+    buildMatcher: buildMatcher,
+    isWordBoundary: isWordBoundary,
+    processTextNode: processTextNode,
+    runOnNodes: runOnNodes,
+    canonicalPageUrl: canonicalPageUrl,
+    applyToContainer: applyToContainer,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
   } else {
-    init();
+    if (typeof window !== 'undefined') {
+      window.AfficionadoAutoLink = api;
+    }
+    if (parseBool(readScriptAttr('data-auto'), true)) {
+      init();
+    }
   }
 })();
