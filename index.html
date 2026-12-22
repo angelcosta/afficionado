@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Afficionado — Automatic Affiliate Links for Every Website</title>
   <meta name="description"
-    content="Turn any keyword into an automatic affiliate link with one script tag and a plain links.txt file at your site root. Free, open-source, works on any platform." />
+    content="Turn any keyword into an automatic affiliate link with one script tag and a plain links.txt file at your site root. Free, zero dependencies, works on any platform." />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -114,16 +114,10 @@
       <a href="/" class="font-display font-bold text-lg tracking-tight text-ink-900">
         afficionado<span class="text-gold-600">.</span>
       </a>
-      <div class="flex items-center gap-5">
-        <a href="https://github.com/angelcosta/afficionado_autolink" target="_blank" rel="noopener noreferrer"
-          class="text-sm font-medium text-ink-500 hover:text-ink-900 transition-colors hidden sm:inline">
-          GitHub
-        </a>
-        <a href="#how-it-works"
-          class="text-sm font-medium bg-ink-900 text-white px-4 py-2 rounded-md hover:bg-ink-700 transition-colors">
-          Get started
-        </a>
-      </div>
+      <a href="#how-it-works"
+        class="text-sm font-medium bg-ink-900 text-white px-4 py-2 rounded-md hover:bg-ink-700 transition-colors">
+        Get started
+      </a>
     </div>
   </header>
 
@@ -133,8 +127,8 @@
 
       <!-- Left: copy -->
       <div>
-        <p class="text-sm font-medium text-gold-600 tracking-wide uppercase mb-4">Free &amp; open-source affiliate
-          auto-linker</p>
+        <p class="text-sm font-medium text-gold-600 tracking-wide uppercase mb-4">Platform-agnostic affiliate automation
+        </p>
         <h1 class="font-display font-bold text-4xl lg:text-5xl leading-tight text-ink-900 mb-6">
           Your affiliate links,<br />on any website.
         </h1>
@@ -152,9 +146,9 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </a>
-          <a href="https://github.com/angelcosta/afficionado_autolink" target="_blank" rel="noopener noreferrer"
+          <a href="/autolink.js" target="_blank" rel="noopener noreferrer"
             class="inline-flex items-center justify-center text-sm font-medium text-ink-500 hover:text-ink-900 px-5 py-3 transition-colors">
-            View on GitHub
+            Inspect script source
           </a>
         </div>
       </div>
@@ -186,7 +180,7 @@
           <pre id="snippet-html"
             class="font-mono text-sm p-6 leading-relaxed overflow-x-auto"><span class="text-ink-400">&lt;!-- Drop this in your &lt;head&gt; --&gt;</span>
 <span class="text-gold-400">&lt;script</span>
-  <span class="text-blue-300">src</span><span class="text-white">=</span><span class="text-green-300">"https://cdn.jsdelivr.net/gh/angelcosta/afficionado_autolink@v1.0.0/autolink.min.js"</span>
+  <span class="text-blue-300">src</span><span class="text-white">=</span><span class="text-green-300">"https://afficionado.app/autolink.min.js"</span>
   <span class="text-blue-300">defer</span>
 <span class="text-gold-400">&gt;&lt;/script&gt;</span>
 
@@ -258,9 +252,10 @@
             </svg>
           </div>
           <h3 class="font-display font-semibold text-lg text-ink-900 mb-2">Paste one script tag</h3>
-          <p class="text-ink-500 text-sm leading-relaxed">Add the single jsDelivr <code
-              class="bg-ink-100 px-1 rounded text-xs font-mono">&lt;script&gt;</code> tag to your site's HTML — any
-            page, any platform, zero framework dependencies.</p>
+          <p class="text-ink-500 text-sm leading-relaxed">Add the single <code
+              class="bg-ink-100 px-1 rounded text-xs font-mono">&lt;script&gt;</code> tag from
+            <code class="bg-ink-100 px-1 rounded text-xs font-mono">afficionado.app</code> to your site's HTML — any
+            page, any platform, zero dependencies.</p>
         </div>
 
         <!-- Step 3 -->
@@ -377,7 +372,7 @@
               d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
           </svg>
           <h3 class="font-semibold text-ink-900 mb-2">Lightweight &amp; SPA-ready</h3>
-          <p class="text-sm text-ink-500 leading-relaxed">Zero dependencies, served minified over jsDelivr with
+          <p class="text-sm text-ink-500 leading-relaxed">Zero dependencies, tiny minified script loaded with
             <code class="bg-ink-100 px-1 rounded text-xs">defer</code>, and automatically observes dynamic content
             updates via <code class="bg-ink-100 px-1 rounded text-xs">MutationObserver</code>.</p>
         </div>
@@ -389,13 +384,13 @@
   <!-- ───────── UPDATES / EMAIL CAPTURE ───────── -->
   <section id="waitlist" class="py-24 border-b border-ink-100">
     <div class="max-w-2xl mx-auto px-6 text-center reveal">
-      <p class="text-sm font-medium text-gold-600 tracking-wide uppercase mb-3">Open source &amp; evolving</p>
+      <p class="text-sm font-medium text-gold-600 tracking-wide uppercase mb-3">Live today &amp; evolving</p>
       <h2 class="font-display font-bold text-3xl lg:text-4xl text-ink-900 mb-4">
         Use it free today. Get updates as we grow.
       </h2>
       <p class="text-ink-500 mb-10 leading-relaxed">
-        The <code class="bg-ink-100 text-ink-700 px-1.5 py-0.5 rounded text-sm font-mono">autolink.js</code> script is
-        free on GitHub &amp; jsDelivr right now. Subscribe for new releases, analytics add-ons, and upcoming Pro tools.
+        The <code class="bg-ink-100 text-ink-700 px-1.5 py-0.5 rounded text-sm font-mono">autolink.min.js</code> script
+        is live and free to use right now. Subscribe for new releases, click analytics add-ons, and upcoming Pro tools.
       </p>
 
       <!--
@@ -432,8 +427,7 @@
       </a>
       <p class="text-xs text-ink-400">&copy; 2026 Afficionado. All rights reserved.</p>
       <div class="flex gap-5 text-xs text-ink-400">
-        <a href="https://github.com/angelcosta/afficionado_autolink" target="_blank" rel="noopener noreferrer"
-          class="hover:text-ink-700 transition-colors">GitHub</a>
+        <a href="/autolink.js" class="hover:text-ink-700 transition-colors">Script source</a>
         <a href="/privacy" class="hover:text-ink-700 transition-colors">Privacy</a>
         <a href="/terms" class="hover:text-ink-700 transition-colors">Terms</a>
         <a href="mailto:hello@afficionado.app" class="hover:text-ink-700 transition-colors">Contact</a>
@@ -457,7 +451,7 @@
 
     // Hero terminal tabs + copy button
     const snippetRaw = {
-      html: '<script src="https://cdn.jsdelivr.net/gh/angelcosta/afficionado_autolink@v1.0.0/autolink.min.js" defer><\/script>',
+      html: '<script src="https://afficionado.app/autolink.min.js" defer><\/script>',
       txt: '# Upload to https://yoursite.com/links.txt\nkeyword1, https://example.com\nkeyword2, https://anothersite.com\nWordPress hosting, https://example.com/wp',
     };
     let activeTab = 'html';
