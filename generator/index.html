@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>links.txt Generator — Afficionado Auto-Linker</title>
+  <meta name="description"
+    content="Visual links.txt builder and editor for Afficionado. Add keywords, group synonyms per URL, configure @include/@exclude rules, preview live, and download your links.txt file." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Sora', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            gold: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            },
+            ink: {
+              50: '#f9f9f8',
+              100: '#f0efed',
+              200: '#e2e1dd',
+              300: '#c8c7c2',
+              400: '#9e9d97',
+              500: '#6b6a65',
+              700: '#2e2d2a',
+              900: '#0f0e0c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Sora', sans-serif;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Live test preview link highlight */
+    #test-preview a[data-autolink="true"] {
+      color: #b45309;
+      background-color: #fef3c7;
+      border-bottom: 2px solid #f59e0b;
+      padding: 0 3px;
+      border-radius: 3px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    #test-preview a[data-autolink="true"]:hover {
+      background-color: #fde68a;
+    }
+  </style>
+  <!-- Load production engine in manual mode for Import & Live Test Preview -->
+  <script src="/autolink.min.js" data-auto="false"></script>
+  <script async data-id="101511123" src="//static.getclicky.com/js"></script>
+  <noscript><p><img alt="Clicky" width="1" height="1" src="//in.getclicky.com/101511123ns.gif" /></p></noscript>
+  <!-- Privacy-friendly analytics by Plausible -->
+  <script async src="https://api.netmundo.com.br/js/pa-9T2GtwW-KA93sqFrbdBTJ.js"></script>
+  <script>
+    window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments) }, plausible.init = plausible.init || function (i) { plausible.o = i || {} };
+    plausible.init()
+  </script>
+</head>
+
+<body class="bg-white text-ink-900 antialiased">
+
+  <!-- ───────── NAV ───────── -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-sm border-b border-ink-100">
+    <div class="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="/" class="font-display font-bold text-lg tracking-tight text-ink-900">
+          afficionado<span class="text-gold-600">.</span>
+        </a>
+        <span class="text-ink-200">/</span>
+        <span class="text-sm font-medium text-ink-500">Generator</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="/docs/" class="text-sm font-medium text-ink-500 hover:text-ink-900 transition-colors">
+          Docs
+        </a>
+        <button type="button" id="open-import-btn"
+          class="text-sm font-medium bg-ink-900 text-white px-4 py-2 rounded-md hover:bg-ink-700 transition-colors">
+          Import links.txt
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ───────── MAIN ───────── -->
+  <main class="max-w-6xl mx-auto px-6 py-10 lg:py-14">
+
+    <!-- Page Intro -->
+    <div class="max-w-2xl mb-10">
+      <p class="text-sm font-medium text-gold-600 tracking-wide uppercase mb-2.5">Visual builder</p>
+      <h1 class="font-display font-bold text-3xl sm:text-4xl text-ink-900 tracking-tight mb-3">
+        links.txt Generator
+      </h1>
+      <p class="text-ink-500 text-sm sm:text-base leading-relaxed">
+        Add your keywords and affiliate URLs, configure optional rules, test them live, and download a ready-to-upload
+        <code class="bg-ink-100 text-ink-700 px-1.5 py-0.5 rounded font-mono text-xs">links.txt</code> file. Runs 100%
+        in your browser — nothing is sent to any server.
+      </p>
+    </div>
+
+    <!-- Import Drawer (hidden by default) -->
+    <section id="import-panel" class="hidden mb-8 bg-ink-50 border border-ink-200 rounded-xl p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display font-semibold text-sm text-ink-900">Import existing <code class="font-mono">links.txt</code></h2>
+          <p class="text-xs text-ink-500">Paste your file contents or choose a <code class="font-mono">.txt</code> file to load rules and <code class="font-mono">@settings</code> into the editor.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label
+            class="cursor-pointer text-xs font-medium bg-white border border-ink-200 hover:border-ink-300 text-ink-700 px-3 py-1.5 rounded-md transition-colors">
+            Choose .txt file
+            <input type="file" id="import-file-input" accept=".txt,text/plain" class="hidden" />
+          </label>
+          <button type="button" id="close-import-btn"
+            class="text-xs font-medium text-ink-500 hover:text-ink-900 px-2 py-1.5">Close</button>
+        </div>
+      </div>
+      <textarea id="import-textarea" rows="5" spellcheck="false"
+        placeholder="@exclude span.badge, .sidebar&#10;WordPress hosting, WP hosting, https://example.com/wp&#10;Cloudflare, https://cloudflare.com"
+        class="w-full rounded-lg border border-ink-200 bg-white font-mono text-xs p-3 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent"></textarea>
+      <div class="flex items-center justify-between gap-3">
+        <span id="import-status" class="text-xs text-ink-500"></span>
+        <button type="button" id="apply-import-btn"
+          class="bg-gold-600 hover:bg-gold-700 text-white text-xs font-semibold px-4 py-2 rounded-md transition-colors">
+          Load into editor
+        </button>
+      </div>
+    </section>
+
+    <!-- Two-column Builder + Sticky Output -->
+    <div class="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.95fr)] gap-8 items-start">
+
+      <!-- ───────── LEFT: EDITOR ───────── -->
+      <div class="space-y-8">
+
+        <!-- 1. Keyword Rules -->
+        <section class="bg-white border border-ink-200 rounded-xl overflow-hidden">
+          <div class="px-5 py-4 bg-ink-50 border-b border-ink-200 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-semibold text-base text-ink-900">1. Keywords &amp; URLs</h2>
+              <p class="text-xs text-ink-500">Separate synonyms with commas (e.g. <code class="font-mono">WordPress hosting, WP hosting</code>) to map them to the same URL.</p>
+            </div>
+            <button type="button" id="clear-rules-btn"
+              class="text-xs font-medium text-ink-400 hover:text-red-600 transition-colors shrink-0">
+              Reset
+            </button>
+          </div>
+
+          <div class="p-5 space-y-3">
+            <!-- Column labels (desktop) -->
+            <div class="hidden sm:grid sm:grid-cols-[1fr_1fr_32px] gap-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink-400 px-0.5">
+              <span>Keyword(s)</span>
+              <span>Destination URL</span>
+              <span></span>
+            </div>
+
+            <div id="rules-list" class="space-y-2.5"></div>
+
+            <!-- Validation / duplicate warnings -->
+            <div id="rules-warnings" class="hidden text-xs bg-gold-50 border border-gold-400/50 text-ink-700 rounded-lg px-3.5 py-2.5 space-y-1"></div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button type="button" id="add-rule-btn"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold bg-ink-900 hover:bg-ink-700 text-white px-3.5 py-2 rounded-md transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Add link rule
+              </button>
+              <span class="text-xs text-ink-400">Tip: press <kbd class="bg-ink-100 border border-ink-200 px-1.5 py-0.5 rounded font-mono text-[11px] text-ink-700">Enter</kbd> in a URL field to add another row.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Settings (@directives) -->
+        <section class="bg-white border border-ink-200 rounded-xl overflow-hidden">
+          <div class="px-5 py-4 bg-ink-50 border-b border-ink-200">
+            <h2 class="font-display font-semibold text-base text-ink-900">2. Settings</h2>
+            <p class="text-xs text-ink-500">Only non-default choices are added as <code class="font-mono">@directives</code> at the top of <code class="font-mono">links.txt</code>.</p>
+          </div>
+
+          <div class="p-5 space-y-6">
+
+            <!-- Frequency toggles -->
+            <div class="grid sm:grid-cols-2 gap-4">
+              <label class="flex items-start gap-3 p-3.5 rounded-lg border border-ink-200 bg-ink-50/50 cursor-pointer">
+                <input type="checkbox" id="opt-once" checked
+                  class="mt-0.5 w-4 h-4 rounded border-ink-300 accent-amber-600" />
+                <span>
+                  <span class="block text-sm font-medium text-ink-900">First match per keyword</span>
+                  <span class="block text-xs text-ink-500">Uncheck to link every occurrence (<code class="font-mono">@once false</code>).</span>
+                </span>
+              </label>
+
+              <label class="flex items-start gap-3 p-3.5 rounded-lg border border-ink-200 bg-ink-50/50 cursor-pointer">
+                <input type="checkbox" id="opt-once-per-url" checked
+                  class="mt-0.5 w-4 h-4 rounded border-ink-300 accent-amber-600" />
+                <span>
+                  <span class="block text-sm font-medium text-ink-900">Once per destination URL</span>
+                  <span class="block text-xs text-ink-500">Prevents synonym keywords from linking to the same URL twice.</span>
+                </span>
+              </label>
+            </div>
+
+            <!-- Include & Exclude selectors -->
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div class="space-y-2">
+                <label for="opt-include" class="block text-xs font-semibold text-ink-700">
+                  Include only tags / selectors <span class="font-normal text-ink-400">(@include)</span>
+                </label>
+                <input type="text" id="opt-include" placeholder="e.g. p, li or article p"
+                  class="w-full px-3 py-2 rounded-md border border-ink-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent" />
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-fill-target="opt-include" data-fill-val="p, li"
+                    class="chip-btn text-[11px] font-mono bg-ink-100 hover:bg-ink-200 text-ink-700 px-2 py-0.5 rounded transition-colors">p, li</button>
+                  <button type="button" data-fill-target="opt-include" data-fill-val="article p, article li"
+                    class="chip-btn text-[11px] font-mono bg-ink-100 hover:bg-ink-200 text-ink-700 px-2 py-0.5 rounded transition-colors">article p, article li</button>
+                  <button type="button" data-fill-target="opt-include" data-fill-val=".entry-content p"
+                    class="chip-btn text-[11px] font-mono bg-ink-100 hover:bg-ink-200 text-ink-700 px-2 py-0.5 rounded transition-colors">.entry-content p</button>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <label for="opt-exclude" class="block text-xs font-semibold text-ink-700">
+                  Exclude tags / selectors <span class="font-normal text-ink-400">(@exclude)</span>
+                </label>
+                <input type="text" id="opt-exclude" placeholder="e.g. span.badge, .sidebar"
+                  class="w-full px-3 py-2 rounded-md border border-ink-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent" />
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-append-target="opt-exclude" data-append-val="span"
+                    class="chip-btn text-[11px] font-mono bg-ink-100 hover:bg-ink-200 text-ink-700 px-2 py-0.5 rounded transition-colors">+ span</button>
+                  <button type="button" data-append-target="opt-exclude" data-append-val=".sidebar"
+                    class="chip-btn text-[11px] font-mono bg-ink-100 hover:bg-ink-200 text-ink-700 px-2 py-0.5 rounded transition-colors">+ .sidebar</button>
+                  <button type="button" data-append-target="opt-exclude" data-append-val="blockquote"
+                    class="chip-btn text-[11px] font-mono bg-ink-100 hover:bg-ink-200 text-ink-700 px-2 py-0.5 rounded transition-colors">+ blockquote</button>
+                  <button type="button" data-append-target="opt-exclude" data-append-val="table"
+                    class="chip-btn text-[11px] font-mono bg-ink-100 hover:bg-ink-200 text-ink-700 px-2 py-0.5 rounded transition-colors">+ table</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Class & Target -->
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div class="space-y-1.5">
+                <label for="opt-class" class="block text-xs font-semibold text-ink-700">
+                  Link CSS class <span class="font-normal text-ink-400">(@class)</span>
+                </label>
+                <input type="text" id="opt-class" value="autolink" placeholder="autolink (leave empty for none)"
+                  class="w-full px-3 py-2 rounded-md border border-ink-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent" />
+              </div>
+
+              <div class="space-y-1.5">
+                <span class="block text-xs font-semibold text-ink-700">Link behavior</span>
+                <div class="flex flex-wrap gap-4 pt-1.5">
+                  <label class="inline-flex items-center gap-2 text-xs text-ink-700 cursor-pointer">
+                    <input type="checkbox" id="opt-new-tab" checked class="w-4 h-4 rounded border-ink-300 accent-amber-600" />
+                    Open in new tab (<code class="font-mono">_blank</code>)
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-xs text-ink-700 cursor-pointer">
+                    <input type="checkbox" id="opt-observe" checked class="w-4 h-4 rounded border-ink-300 accent-amber-600" />
+                    Watch SPA updates
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- rel attributes -->
+            <div class="space-y-2">
+              <span class="block text-xs font-semibold text-ink-700">
+                Link <code class="font-mono">rel</code> attributes <span class="font-normal text-ink-400">(@rel)</span>
+              </span>
+              <div class="flex flex-wrap gap-3">
+                <label class="inline-flex items-center gap-2 text-xs bg-ink-50 border border-ink-200 px-3 py-1.5 rounded-md cursor-pointer">
+                  <input type="checkbox" id="rel-sponsored" checked class="w-3.5 h-3.5 accent-amber-600" />
+                  <span class="font-mono">sponsored</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs bg-ink-50 border border-ink-200 px-3 py-1.5 rounded-md cursor-pointer">
+                  <input type="checkbox" id="rel-nofollow" class="w-3.5 h-3.5 accent-amber-600" />
+                  <span class="font-mono">nofollow</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs bg-ink-50 border border-ink-200 px-3 py-1.5 rounded-md cursor-pointer">
+                  <input type="checkbox" id="rel-noopener" checked class="w-3.5 h-3.5 accent-amber-600" />
+                  <span class="font-mono">noopener noreferrer</span>
+                </label>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- 3. Hosting location (for <script> tag) -->
+        <section class="bg-white border border-ink-200 rounded-xl overflow-hidden">
+          <div class="px-5 py-4 bg-ink-50 border-b border-ink-200">
+            <h2 class="font-display font-semibold text-base text-ink-900">3. Where will you host <code class="font-mono">links.txt</code>?</h2>
+            <p class="text-xs text-ink-500">This only affects your generated <code class="font-mono">&lt;script&gt;</code> embed tag.</p>
+          </div>
+          <div class="p-5 space-y-4">
+            <div class="grid sm:grid-cols-2 gap-3">
+              <label class="flex items-start gap-2.5 p-3 rounded-lg border border-ink-200 cursor-pointer has-[:checked]:border-gold-500 has-[:checked]:bg-gold-50/40">
+                <input type="radio" name="host-mode" value="root" checked class="mt-0.5 accent-amber-600" />
+                <span>
+                  <span class="block text-xs font-semibold text-ink-900">Site root (<code class="font-mono">/links.txt</code>)</span>
+                  <span class="block text-[11px] text-ink-500">WordPress, static sites, Next.js, Cloudflare Pages</span>
+                </span>
+              </label>
+              <label class="flex items-start gap-2.5 p-3 rounded-lg border border-ink-200 cursor-pointer has-[:checked]:border-gold-500 has-[:checked]:bg-gold-50/40">
+                <input type="radio" name="host-mode" value="custom" class="mt-0.5 accent-amber-600" />
+                <span>
+                  <span class="block text-xs font-semibold text-ink-900">Custom path or remote URL</span>
+                  <span class="block text-[11px] text-ink-500">Webflow, Shopify, Ghost, or multi-site (CORS)</span>
+                </span>
+              </label>
+            </div>
+            <div id="custom-src-wrap" class="hidden space-y-1.5">
+              <label for="opt-src" class="block text-xs font-semibold text-ink-700">Custom path or remote URL (<code class="font-mono">data-src</code>)</label>
+              <input type="text" id="opt-src" placeholder="https://gist.githubusercontent.com/user/id/raw/links.txt"
+                class="w-full px-3 py-2 rounded-md border border-ink-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent" />
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ───────── RIGHT: STICKY LIVE OUTPUT ───────── -->
+      <div class="lg:sticky lg:top-20 space-y-5">
+
+        <!-- Generated links.txt -->
+        <div class="bg-ink-900 rounded-xl overflow-hidden shadow-xl border border-ink-700">
+          <div class="flex items-center gap-2 px-4 py-3 border-b border-ink-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-400 opacity-70"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 opacity-70"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-green-400 opacity-70"></span>
+            <span class="ml-2 text-xs font-mono text-ink-300">links.txt</span>
+            <span id="output-stats" class="ml-auto text-[11px] font-mono text-ink-400"></span>
+          </div>
+
+          <pre id="links-output"
+            class="font-mono text-xs sm:text-sm p-5 leading-relaxed overflow-x-auto max-h-80 overflow-y-auto text-white"></pre>
+
+          <div class="px-4 py-3 bg-ink-900/80 border-t border-ink-700 flex flex-wrap items-center gap-2.5">
+            <button type="button" id="download-btn"
+              class="inline-flex items-center gap-1.5 bg-gold-600 hover:bg-gold-700 text-white text-xs font-semibold px-4 py-2 rounded-md transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              Download links.txt
+            </button>
+            <button type="button" id="copy-links-btn"
+              class="inline-flex items-center gap-1.5 bg-ink-700 hover:bg-ink-500 text-white text-xs font-medium px-3.5 py-2 rounded-md transition-colors">
+              Copy file
+            </button>
+          </div>
+        </div>
+
+        <!-- Generated <script> tag -->
+        <div class="bg-ink-50 border border-ink-200 rounded-xl overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-ink-200">
+            <span class="text-xs font-semibold text-ink-700">Your <code class="font-mono">&lt;script&gt;</code> tag</span>
+            <button type="button" id="copy-script-btn"
+              class="text-xs font-mono text-gold-700 hover:text-gold-600 font-medium transition-colors">Copy tag</button>
+          </div>
+          <pre id="script-output"
+            class="font-mono text-xs p-4 text-ink-900 overflow-x-auto leading-relaxed bg-white"></pre>
+        </div>
+
+        <!-- Live Test Preview -->
+        <div class="bg-white border border-ink-200 rounded-xl overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-ink-50 border-b border-ink-200">
+            <span class="text-xs font-semibold text-ink-700">Live test preview</span>
+            <span id="test-stats" class="text-[11px] font-mono text-ink-500">0 links matched</span>
+          </div>
+          <div class="p-4 space-y-3">
+            <textarea id="test-input" rows="3" spellcheck="false"
+              aria-label="Sample paragraph to test your links.txt"
+              class="w-full rounded-lg border border-ink-200 text-xs p-2.5 text-ink-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent"></textarea>
+            <div class="rounded-lg border border-ink-100 bg-ink-50/70 p-3.5">
+              <p class="text-[11px] uppercase tracking-wider font-semibold text-ink-400 mb-1.5">Result</p>
+              <div id="test-preview" class="text-sm text-ink-700 leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ───────── FOOTER ───────── -->
+  <footer class="py-10 bg-ink-50 border-t border-ink-100 mt-16">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <a href="/" class="font-display font-semibold text-ink-900">
+        afficionado<span class="text-gold-600">.</span>
+      </a>
+      <p class="text-xs text-ink-400">&copy; 2026 Afficionado. All rights reserved.</p>
+      <div class="flex gap-5 text-xs text-ink-400">
+        <a href="/" class="hover:text-ink-700 transition-colors">Home</a>
+        <a href="/docs/" class="hover:text-ink-700 transition-colors">Docs</a>
+        <a href="/autolink.js" class="hover:text-ink-700 transition-colors">Script source</a>
+        <a href="/privacy" class="hover:text-ink-700 transition-colors">Privacy</a>
+        <a href="/terms" class="hover:text-ink-700 transition-colors">Terms</a>
+        <a href="mailto:hello@afficionado.app" class="hover:text-ink-700 transition-colors">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ───────── GENERATOR LOGIC ───────── -->
+  <script>
+    const DEFAULT_RULES = [
+      { keywords: 'WordPress hosting, WP hosting', url: 'https://example.com/wp-hosting' },
+      { keywords: 'Cloudflare', url: 'https://cloudflare.com' },
+      { keywords: 'café especial', url: 'https://example.com/cafe' },
+    ];
+
+    const DEFAULT_TEST_TEXT =
+      'We tested WordPress hosting and WP hosting side by side, deployed behind Cloudflare, while drinking café especial.';
+
+    let rules = DEFAULT_RULES.map(r => ({ ...r }));
+
+    const rulesListEl = document.getElementById('rules-list');
+    const warningsEl = document.getElementById('rules-warnings');
+    const outputEl = document.getElementById('links-output');
+    const outputStatsEl = document.getElementById('output-stats');
+    const scriptOutEl = document.getElementById('script-output');
+    const testInputEl = document.getElementById('test-input');
+    const testPreviewEl = document.getElementById('test-preview');
+    const testStatsEl = document.getElementById('test-stats');
+
+    const optOnce = document.getElementById('opt-once');
+    const optOncePerUrl = document.getElementById('opt-once-per-url');
+    const optInclude = document.getElementById('opt-include');
+    const optExclude = document.getElementById('opt-exclude');
+    const optClass = document.getElementById('opt-class');
+    const optNewTab = document.getElementById('opt-new-tab');
+    const optObserve = document.getElementById('opt-observe');
+    const relSponsored = document.getElementById('rel-sponsored');
+    const relNofollow = document.getElementById('rel-nofollow');
+    const relNoopener = document.getElementById('rel-noopener');
+    const hostRadios = document.querySelectorAll('input[name="host-mode"]');
+    const customSrcWrap = document.getElementById('custom-src-wrap');
+    const optSrc = document.getElementById('opt-src');
+
+    testInputEl.value = DEFAULT_TEST_TEXT;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function isValidUrl(raw) {
+      const s = raw.trim();
+      if (!s) return false;
+      if (/^javascript:/i.test(s) || /^data:/i.test(s)) return false;
+      return /^(https?:\/\/|\/)\S+$/i.test(s);
+    }
+
+    function getSelectedRel() {
+      const parts = [];
+      if (relSponsored.checked) parts.push('sponsored');
+      if (relNofollow.checked) parts.push('nofollow');
+      if (relNoopener.checked) parts.push('noopener noreferrer');
+      return parts.join(' ');
+    }
+
+    function buildOutput() {
+      const directiveLines = [];
+      const linkLines = [];
+      const warnings = [];
+      const seenKeywords = new Set();
+      let validUrlCount = 0;
+      let validKeywordCount = 0;
+
+      // 1. Collect non-default @directives
+      const includeVal = optInclude.value.trim();
+      const excludeVal = optExclude.value.trim();
+      const classVal = optClass.value.trim();
+      const relVal = getSelectedRel();
+
+      if (includeVal) directiveLines.push(`@include ${includeVal}`);
+      if (excludeVal) directiveLines.push(`@exclude ${excludeVal}`);
+      if (classVal !== 'autolink') {
+        directiveLines.push(`@class ${classVal || 'none'}`);
+      }
+      if (!optOnce.checked) {
+        directiveLines.push('@once false');
+        if (optOncePerUrl.checked) {
+          directiveLines.push('@once-per-url true');
+        }
+      } else if (!optOncePerUrl.checked) {
+        directiveLines.push('@once-per-url false');
+      }
+      if (!optNewTab.checked) {
+        directiveLines.push('@target none');
+      }
+      if (relVal !== 'sponsored noopener noreferrer') {
+        directiveLines.push(`@rel ${relVal || 'none'}`);
+      }
+      if (!optObserve.checked) {
+        directiveLines.push('@observe false');
+      }
+
+      // 2. Collect keyword -> URL lines
+      rules.forEach((row, idx) => {
+        const kwRaw = row.keywords.trim();
+        const urlRaw = row.url.trim();
+        if (!kwRaw && !urlRaw) return;
+
+        if (!kwRaw) {
+          warnings.push(`Row ${idx + 1}: enter at least one keyword.`);
+          return;
+        }
+        if (!isValidUrl(urlRaw)) {
+          warnings.push(`Row ${idx + 1}: URL must start with https://, http://, or /.`);
+          return;
+        }
+
+        const kws = kwRaw.split(/[,|]/).map(k => k.replace(/\s+/g, ' ').trim()).filter(Boolean);
+        if (!kws.length) {
+          warnings.push(`Row ${idx + 1}: enter at least one keyword.`);
+          return;
+        }
+
+        kws.forEach(kw => {
+          const norm = kw.toLowerCase();
+          if (seenKeywords.has(norm)) {
+            warnings.push(`Duplicate keyword "${kw}" on row ${idx + 1} (first definition wins).`);
+          } else {
+            seenKeywords.add(norm);
+          }
+        });
+
+        validUrlCount++;
+        validKeywordCount += kws.length;
+        linkLines.push(`${kws.join(', ')}, ${urlRaw}`);
+      });
+
+      // Assemble plain text
+      const sections = [];
+      if (directiveLines.length) {
+        sections.push('# Settings\n' + directiveLines.join('\n'));
+      }
+      if (linkLines.length) {
+        sections.push('# Keywords\n' + linkLines.join('\n'));
+      }
+      const plainText = sections.join('\n\n') || '# Add at least one keyword and URL on the left';
+
+      // Render syntax-highlighted <pre>
+      const highlighted = plainText
+        .split('\n')
+        .map(line => {
+          if (line.startsWith('#')) {
+            return `<span class="text-ink-400">${escapeHtml(line)}</span>`;
+          }
+          if (line.startsWith('@')) {
+            const m = line.match(/^(@[a-z-]+)\s+(.*)$/i);
+            if (m) {
+              return `<span class="text-blue-300">${escapeHtml(m[1])}</span> <span class="text-gold-400">${escapeHtml(m[2])}</span>`;
+            }
+          }
+          const km = line.match(/^(.+,\s*)((?:https?:\/\/|\/)\S*)$/i);
+          if (km) {
+            return `<span class="text-white">${escapeHtml(km[1])}</span><span class="text-green-300">${escapeHtml(km[2])}</span>`;
+          }
+          return escapeHtml(line);
+        })
+        .join('\n');
+
+      outputEl.innerHTML = highlighted;
+      outputEl.dataset.raw = plainText;
+
+      outputStatsEl.textContent = `${validUrlCount} URL${validUrlCount === 1 ? '' : 's'} · ${validKeywordCount} keyword${validKeywordCount === 1 ? '' : 's'}`;
+
+      // Warnings
+      if (warnings.length) {
+        warningsEl.innerHTML = warnings.map(w => `<p>&bull; ${escapeHtml(w)}</p>`).join('');
+        warningsEl.classList.remove('hidden');
+      } else {
+        warningsEl.classList.add('hidden');
+      }
+
+      // Update <script> embed tag
+      const mode = document.querySelector('input[name="host-mode"]:checked').value;
+      const customSrc = optSrc.value.trim();
+      let scriptTag = '<script src="https://afficionado.app/autolink.min.js" defer><\/script>';
+      if (mode === 'custom' && customSrc) {
+        scriptTag = `<script\n  src="https://afficionado.app/autolink.min.js"\n  data-src="${customSrc}"\n  defer\n><\/script>`;
+      }
+      scriptOutEl.textContent = scriptTag;
+
+      // Run Live Test Preview
+      runTestPreview(plainText);
+    }
+
+    function runTestPreview(linksTxt) {
+      testPreviewEl.innerHTML = '';
+      const p = document.createElement('p');
+      p.textContent = testInputEl.value;
+      testPreviewEl.appendChild(p);
+
+      if (!window.AfficionadoAutoLink) return;
+      window.AfficionadoAutoLink.applyToContainer(
+        testPreviewEl,
+        linksTxt,
+        { rootSelector: '', excludeSelector: '' },
+        'https://demo.afficionado.app/post'
+      );
+      const count = testPreviewEl.querySelectorAll('a[data-autolink="true"]').length;
+      const hasSelectors = Boolean(optInclude.value.trim() || optExclude.value.trim());
+      testStatsEl.textContent = `${count} link${count === 1 ? '' : 's'} matched` + (hasSelectors ? ' (tag rules apply on your site)' : '');
+    }
+
+    function renderRules(focusIndex = null) {
+      rulesListEl.innerHTML = '';
+      rules.forEach((row, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'grid sm:grid-cols-[1fr_1fr_32px] gap-2.5 items-start';
+
+        const kwInput = document.createElement('input');
+        kwInput.type = 'text';
+        kwInput.value = row.keywords;
+        kwInput.placeholder = 'keyword1, synonym2';
+        kwInput.setAttribute('aria-label', `Keywords for row ${idx + 1}`);
+        kwInput.className =
+          'w-full px-3 py-2 rounded-md border border-ink-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent';
+        kwInput.addEventListener('input', () => {
+          rules[idx].keywords = kwInput.value;
+          buildOutput();
+        });
+
+        const urlWrap = document.createElement('div');
+        urlWrap.className = 'space-y-1';
+
+        const urlInput = document.createElement('input');
+        urlInput.type = 'text';
+        urlInput.value = row.url;
+        urlInput.placeholder = 'https://example.com/offer';
+        urlInput.setAttribute('aria-label', `Destination URL for row ${idx + 1}`);
+        const badUrl = row.url.trim() && !isValidUrl(row.url);
+        urlInput.className =
+          'w-full px-3 py-2 rounded-md border font-mono text-xs focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent ' +
+          (badUrl ? 'border-red-400 bg-red-50/40' : 'border-ink-200');
+
+        const fixHint = document.createElement('button');
+        fixHint.type = 'button';
+        fixHint.textContent = 'Add https://';
+        fixHint.className =
+          'text-[11px] font-medium text-gold-700 hover:underline ' +
+          (badUrl && !/^javascript:/i.test(row.url.trim()) ? '' : 'hidden');
+        fixHint.addEventListener('click', () => {
+          rules[idx].url = 'https://' + rules[idx].url.trim().replace(/^\/+/, '');
+          renderRules();
+          buildOutput();
+        });
+
+        urlInput.addEventListener('input', () => {
+          rules[idx].url = urlInput.value;
+          const invalid = urlInput.value.trim() && !isValidUrl(urlInput.value);
+          urlInput.classList.toggle('border-red-400', Boolean(invalid));
+          urlInput.classList.toggle('bg-red-50/40', Boolean(invalid));
+          urlInput.classList.toggle('border-ink-200', !invalid);
+          fixHint.classList.toggle('hidden', !(invalid && !/^javascript:/i.test(urlInput.value.trim())));
+          buildOutput();
+        });
+
+        urlInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            rules.push({ keywords: '', url: '' });
+            renderRules(rules.length - 1);
+            buildOutput();
+          }
+        });
+
+        urlWrap.appendChild(urlInput);
+        urlWrap.appendChild(fixHint);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.title = 'Remove row';
+        removeBtn.setAttribute('aria-label', `Remove row ${idx + 1}`);
+        removeBtn.className =
+          'h-9 w-8 flex items-center justify-center rounded-md text-ink-400 hover:text-red-600 hover:bg-red-50 transition-colors';
+        removeBtn.innerHTML =
+          '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>';
+        removeBtn.addEventListener('click', () => {
+          if (rules.length === 1) {
+            rules[0] = { keywords: '', url: '' };
+          } else {
+            rules.splice(idx, 1);
+          }
+          renderRules();
+          buildOutput();
+        });
+
+        wrap.appendChild(kwInput);
+        wrap.appendChild(urlWrap);
+        wrap.appendChild(removeBtn);
+        rulesListEl.appendChild(wrap);
+
+        if (focusIndex === idx) {
+          kwInput.focus();
+        }
+      });
+    }
+
+    // Add / reset rules
+    document.getElementById('add-rule-btn').addEventListener('click', () => {
+      rules.push({ keywords: '', url: '' });
+      renderRules(rules.length - 1);
+      buildOutput();
+    });
+
+    document.getElementById('clear-rules-btn').addEventListener('click', () => {
+      rules = DEFAULT_RULES.map(r => ({ ...r }));
+      optOnce.checked = true;
+      optOncePerUrl.checked = true;
+      optInclude.value = '';
+      optExclude.value = '';
+      optClass.value = 'autolink';
+      optNewTab.checked = true;
+      optObserve.checked = true;
+      relSponsored.checked = true;
+      relNofollow.checked = false;
+      relNoopener.checked = true;
+      document.querySelector('input[name="host-mode"][value="root"]').checked = true;
+      customSrcWrap.classList.add('hidden');
+      optSrc.value = '';
+      testInputEl.value = DEFAULT_TEST_TEXT;
+      renderRules();
+      buildOutput();
+    });
+
+    // Settings listeners
+    optOnce.addEventListener('change', () => {
+      if (!optOnce.checked) {
+        optOncePerUrl.checked = false;
+      } else {
+        optOncePerUrl.checked = true;
+      }
+      buildOutput();
+    });
+
+    [optOncePerUrl, optInclude, optExclude, optClass, optNewTab, optObserve, relSponsored, relNofollow, relNoopener, optSrc].forEach(el => {
+      el.addEventListener('input', buildOutput);
+      el.addEventListener('change', buildOutput);
+    });
+
+    testInputEl.addEventListener('input', () => runTestPreview(outputEl.dataset.raw || ''));
+
+    // Host mode radios
+    hostRadios.forEach(r => {
+      r.addEventListener('change', () => {
+        customSrcWrap.classList.toggle('hidden', r.value !== 'custom' || !r.checked);
+        buildOutput();
+      });
+    });
+
+    // Preset chips
+    document.querySelectorAll('[data-fill-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.fillTarget);
+        if (!input) return;
+        input.value = btn.dataset.fillVal;
+        buildOutput();
+      });
+    });
+
+    document.querySelectorAll('[data-append-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.appendTarget);
+        if (!input) return;
+        const val = btn.dataset.appendVal;
+        const existing = input.value.split(',').map(s => s.trim()).filter(Boolean);
+        if (!existing.includes(val)) {
+          existing.push(val);
+          input.value = existing.join(', ');
+          buildOutput();
+        }
+      });
+    });
+
+    // Copy & Download buttons
+    document.getElementById('copy-links-btn').addEventListener('click', (e) => {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(outputEl.dataset.raw || '').then(() => {
+        e.currentTarget.textContent = 'Copied!';
+        setTimeout(() => { e.currentTarget.textContent = 'Copy file'; }, 1800);
+      });
+    });
+
+    document.getElementById('copy-script-btn').addEventListener('click', (e) => {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(scriptOutEl.textContent).then(() => {
+        e.currentTarget.textContent = 'Copied!';
+        setTimeout(() => { e.currentTarget.textContent = 'Copy tag'; }, 1800);
+      });
+    });
+
+    document.getElementById('download-btn').addEventListener('click', () => {
+      const content = (outputEl.dataset.raw || '') + '\n';
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'links.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // Import panel
+    const importPanel = document.getElementById('import-panel');
+    const importTextarea = document.getElementById('import-textarea');
+    const importStatus = document.getElementById('import-status');
+
+    document.getElementById('open-import-btn').addEventListener('click', () => {
+      importPanel.classList.toggle('hidden');
+      if (!importPanel.classList.contains('hidden')) importTextarea.focus();
+    });
+
+    document.getElementById('close-import-btn').addEventListener('click', () => {
+      importPanel.classList.add('hidden');
+    });
+
+    document.getElementById('import-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        importTextarea.value = String(reader.result || '');
+        importStatus.textContent = `Loaded ${file.name} — click "Load into editor" to apply.`;
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('apply-import-btn').addEventListener('click', () => {
+      if (!window.AfficionadoAutoLink) return;
+      const raw = importTextarea.value;
+      const parsed = window.AfficionadoAutoLink.parseLinksFileWithSettings(raw, 'https://example.com/');
+
+      // Group keywords by URL while preserving file order
+      const byUrl = new Map();
+      // Preserve original line order by re-scanning valid entries? Entries are sorted by length;
+      // grouping by url still gives clean synonym rows!
+      parsed.entries.forEach(entry => {
+        // Keep relative paths relative if the raw text used them
+        let displayUrl = entry.url;
+        if (displayUrl.startsWith('https://example.com/') && !raw.includes('https://example.com/')) {
+          displayUrl = displayUrl.slice('https://example.com'.length);
+        }
+        if (!byUrl.has(displayUrl)) byUrl.set(displayUrl, []);
+        byUrl.get(displayUrl).push(entry.keyword);
+      });
+
+      if (byUrl.size) {
+        rules = Array.from(byUrl.entries()).map(([url, kws]) => ({
+          keywords: kws.join(', '),
+          url,
+        }));
+      }
+
+      const s = parsed.settings || {};
+      const cfg = window.AfficionadoAutoLink.resolveConfig(s, {});
+      optOnce.checked = cfg.once;
+      optOncePerUrl.checked = cfg.oncePerUrl;
+      optInclude.value = cfg.rootSelector || '';
+      optExclude.value = cfg.excludeSelector || '';
+      optClass.value = cfg.linkClass || '';
+      optNewTab.checked = cfg.target === '_blank';
+      optObserve.checked = cfg.observe;
+
+      const relTokens = (cfg.rel || '').toLowerCase().split(/\s+/).filter(Boolean);
+      relSponsored.checked = relTokens.includes('sponsored');
+      relNofollow.checked = relTokens.includes('nofollow');
+      relNoopener.checked = relTokens.includes('noopener') || relTokens.includes('noreferrer');
+
+      renderRules();
+      buildOutput();
+      importStatus.textContent = `Imported ${parsed.entries.length} keyword(s) across ${byUrl.size} URL(s).`;
+      setTimeout(() => importPanel.classList.add('hidden'), 600);
+    });
+
+    // Initial render
+    renderRules();
+    buildOutput();
+  </script>
+
+</body>
+
+</html>
