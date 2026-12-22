@@ -5,6 +5,7 @@ Platform-agnostic automatic affiliate linker powered by a single `<script>` tag 
 - **Website:** https://afficionado.app/
 - **Documentation & Live Sandbox:** https://afficionado.app/docs/
 - **links.txt Generator:** https://afficionado.app/generator/
+- **Feedback & Bug Reports:** https://feedback.afficionado.app
 - **Script (minified):** https://afficionado.app/autolink.min.js
 - **Script (source):** https://afficionado.app/autolink.js
 
