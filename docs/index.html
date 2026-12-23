@@ -421,13 +421,31 @@ café especial, <span class="text-green-300">/guia/cafe-especial</span></pre>
                 <td class="py-3 px-4 font-mono text-xs text-ink-900">@include</td>
                 <td class="py-3 px-4 font-mono text-xs text-ink-900">data-include / data-root</td>
                 <td class="py-3 px-4 font-mono text-xs">body</td>
-                <td class="py-3 px-4 text-xs text-ink-500">CSS selector allowlist (e.g. <code class="font-mono">p, li</code> or <code class="font-mono">article p</code>).</td>
+                <td class="py-3 px-4 text-xs text-ink-500">CSS selector allowlist (e.g. <code class="font-mono">p, li</code>, <code class="font-mono">article p</code>) or <code class="font-mono">auto</code> to target common article/post containers with automatic fallback to <code class="font-mono">body</code>.</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono text-xs text-ink-900">@exclude</td>
                 <td class="py-3 px-4 font-mono text-xs text-ink-900">data-exclude</td>
                 <td class="py-3 px-4 font-mono text-xs">(empty)</td>
                 <td class="py-3 px-4 text-xs text-ink-500">CSS selector blacklist (e.g. <code class="font-mono">span, .sidebar, div.card</code>).</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@max-links</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-max-links</td>
+                <td class="py-3 px-4 font-mono text-xs">0 (unlimited)</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Cap total auto-links created on a page (e.g. <code class="font-mono">5</code>). Set <code class="font-mono">0</code> or <code class="font-mono">none</code> for unlimited.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@skip-url</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-skip-url</td>
+                <td class="py-3 px-4 font-mono text-xs">(empty)</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Comma-separated paths/patterns to skip (e.g. <code class="font-mono">/checkout, /cart, /pricing, /admin*</code>).</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@utm</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-utm</td>
+                <td class="py-3 px-4 font-mono text-xs">(empty)</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Auto-append query/UTM params (e.g. <code class="font-mono">utm_source=blog&amp;utm_medium=autolink</code>) without overwriting existing URL params.</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono text-xs text-ink-900">@class</td>
@@ -502,14 +520,17 @@ café especial, <span class="text-green-300">/guia/cafe-especial</span></pre>
 
         <div class="grid sm:grid-cols-2 gap-4">
           <div class="bg-ink-50 border border-ink-200 rounded-xl p-5 space-y-2">
-            <h3 class="font-semibold text-sm text-ink-900">Allowlist specific tags</h3>
-            <p class="text-xs text-ink-500 leading-relaxed">Only scan paragraphs and list items inside articles:</p>
-            <pre class="bg-ink-900 text-ink-100 font-mono text-xs p-3 rounded-lg overflow-x-auto"><span class="text-blue-300">@include</span> <span class="text-gold-400">article p, article li</span></pre>
+            <h3 class="font-semibold text-sm text-ink-900">Smart preset or custom allowlist</h3>
+            <p class="text-xs text-ink-500 leading-relaxed">Use <code class="font-mono">auto</code> for common blog/forum content containers, or pass any CSS selector:</p>
+            <pre class="bg-ink-900 text-ink-100 font-mono text-xs p-3 rounded-lg overflow-x-auto"><span class="text-blue-300">@include</span> <span class="text-gold-400">auto</span>
+<span class="text-ink-400"># or explicit selectors:</span>
+<span class="text-blue-300">@include</span> <span class="text-gold-400">article p, article li</span></pre>
           </div>
           <div class="bg-ink-50 border border-ink-200 rounded-xl p-5 space-y-2">
-            <h3 class="font-semibold text-sm text-ink-900">Blacklist tags or selectors</h3>
-            <p class="text-xs text-ink-500 leading-relaxed">Skip specific inline tags, cards, or widgets:</p>
-            <pre class="bg-ink-900 text-ink-100 font-mono text-xs p-3 rounded-lg overflow-x-auto"><span class="text-blue-300">@exclude</span> <span class="text-gold-400">span, blockquote, .sidebar, div.card</span></pre>
+            <h3 class="font-semibold text-sm text-ink-900">Blacklist tags, widgets, or pages</h3>
+            <p class="text-xs text-ink-500 leading-relaxed">Skip inline tags, cards, or entire routes like checkout/pricing:</p>
+            <pre class="bg-ink-900 text-ink-100 font-mono text-xs p-3 rounded-lg overflow-x-auto"><span class="text-blue-300">@exclude</span> <span class="text-gold-400">span, blockquote, .sidebar</span>
+<span class="text-blue-300">@skip-url</span> <span class="text-gold-400">/checkout, /cart, /pricing</span></pre>
           </div>
         </div>
 
