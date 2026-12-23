@@ -253,10 +253,16 @@ WordPress hosting, WP hosting, <span class="text-green-300">https://example.com/
             <pre id="qs-html"
               class="font-mono text-sm p-5 leading-relaxed overflow-x-auto text-white"><span class="text-gold-400">&lt;script</span> <span class="text-blue-300">src</span>=<span class="text-green-300">"https://afficionado.app/autolink.min.js"</span> <span class="text-blue-300">defer</span><span class="text-gold-400">&gt;&lt;/script&gt;</span></pre>
           </div>
-          <p class="text-xs text-ink-500">
-            Prefer the unminified source for auditing? Use <code
-              class="bg-ink-100 px-1.5 py-0.5 rounded font-mono">https://afficionado.app/autolink.js</code> instead.
-          </p>
+          <div class="bg-gold-50/70 border border-gold-400/40 rounded-xl p-4 text-xs text-ink-700 leading-relaxed space-y-1.5">
+            <p class="font-semibold text-ink-900">Trust, privacy &amp; self-hosting</p>
+            <p>
+              <code class="font-mono bg-white border border-ink-200 px-1 rounded">autolink.min.js</code> sets <strong>zero cookies</strong>
+              and sends <strong>zero visitor telemetry</strong>. Want to audit or host it yourself? Inspect the unminified
+              <a href="/autolink.js" target="_blank" rel="noopener noreferrer" class="text-gold-700 font-medium hover:underline">/autolink.js</a>
+              source or <a href="/autolink.min.js" download="autolink.min.js" class="text-gold-700 font-medium hover:underline">download autolink.min.js</a>
+              and serve it from your own domain (e.g. <code class="font-mono bg-white border border-ink-200 px-1 rounded">&lt;script src="/autolink.min.js" defer&gt;&lt;/script&gt;</code>).
+            </p>
+          </div>
         </div>
       </section>
 
@@ -436,6 +442,12 @@ café especial, <span class="text-green-300">/guia/cafe-especial</span></pre>
                 <td class="py-3 px-4 text-xs text-ink-500">Cap total auto-links created on a page (e.g. <code class="font-mono">5</code>). Set <code class="font-mono">0</code> or <code class="font-mono">none</code> for unlimited.</td>
               </tr>
               <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@max-per-keyword</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-max-per-keyword</td>
+                <td class="py-3 px-4 font-mono text-xs">0 (follows @once)</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Cap occurrences per keyword on a page (e.g. <code class="font-mono">2</code> on long articles).</td>
+              </tr>
+              <tr>
                 <td class="py-3 px-4 font-mono text-xs text-ink-900">@skip-url</td>
                 <td class="py-3 px-4 font-mono text-xs text-ink-900">data-skip-url</td>
                 <td class="py-3 px-4 font-mono text-xs">(empty)</td>
@@ -539,6 +551,10 @@ café especial, <span class="text-green-300">/guia/cafe-especial</span></pre>
               class="bg-white border border-ink-200 px-1.5 py-0.5 rounded font-mono">data-no-autolink</code> or
             <code class="bg-white border border-ink-200 px-1.5 py-0.5 rounded font-mono">class="no-autolink"</code> to
             any HTML element to prevent linking inside it.</p>
+          <p><strong class="text-ink-900">HTML comment opt-out (great for Markdown / CMS editors):</strong> Wrap any
+            section between <code class="bg-white border border-ink-200 px-1.5 py-0.5 rounded font-mono">&lt;!-- no-autolink --&gt;</code>
+            and <code class="bg-white border border-ink-200 px-1.5 py-0.5 rounded font-mono">&lt;!-- /no-autolink --&gt;</code>
+            to skip auto-linking inside that block without adding wrapper tags.</p>
           <p><strong class="text-ink-900">Tip about excluding <code class="font-mono">div</code>:</strong> Avoid
             writing bare <code class="bg-white border border-ink-200 px-1 rounded font-mono">@exclude div</code> —
             most pages wrap their entire content inside container <code class="font-mono">&lt;div&gt;</code> tags, so
