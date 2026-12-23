@@ -44,8 +44,11 @@ Settings can be defined inside `links.txt` using `@directives` (recommended) or 
 | `links.txt` directive | `<script>` attribute | Default | Description |
 | --- | --- | --- | --- |
 | — | `data-src` | `/links.txt` | Path or full `https://` URL to your keyword file (remote hosts must send CORS `Access-Control-Allow-Origin: *`) |
-| `@include` / `@root` | `data-include` / `data-root` | `body` | CSS selector allowlist (e.g. `p, li` or `article p`) |
+| `@include` / `@root` | `data-include` / `data-root` | `body` | CSS selector allowlist (e.g. `p, li`, `article p`) or `auto` for common article/post containers (falls back to `body`) |
 | `@exclude` | `data-exclude` | *(empty)* | CSS selector blacklist (e.g. `span, .sidebar, div.card`) |
+| `@max-links` | `data-max-links` | `0` (unlimited) | Cap total auto-links created per page (e.g. `5`; `0` or `none` for unlimited) |
+| `@skip-url` | `data-skip-url` | *(empty)* | Comma-separated paths/patterns to skip (e.g. `/checkout, /cart, /pricing, /admin*`) |
+| `@utm` | `data-utm` | *(empty)* | Auto-append UTM/query params (e.g. `utm_source=blog&utm_medium=autolink`) without overwriting existing params |
 | `@class` | `data-class` | `autolink` | CSS class added to generated links (`none` to omit) |
 | `@once` | `data-once` | `true` | Link only the first occurrence per keyword (`false` links all) |
 | `@once-per-url` | `data-once-per-url` | *follows `@once`* | Avoid linking two synonym keywords to the same URL on one page |
@@ -76,7 +79,7 @@ Append `?autolink_debug=1` to any page URL to highlight all auto-linked words on
 
 - Automatically skips `h1`–`h6`, `nav`, `header`, `footer`, `aside`, ARIA landmarks (`navigation`, `banner`, `contentinfo`, `menu`, `menubar`), existing `<a>` links, `code`, `pre`, form inputs/labels/buttons, and `contenteditable`.
 - Opt out individual elements in HTML with `data-no-autolink` or `class="no-autolink"`.
-- Avoid bare `@exclude div` (since most pages wrap main content in container `<div>`s); use specific selectors like `div.card` or an allowlist like `@include p, li`.
+- Avoid bare `@exclude div` (since most pages wrap main content in container `<div>`s); use `@include auto`, specific selectors like `div.card`, or an allowlist like `@include p, li`.
 
 ## Remote & Multi-Site Hosting
 
@@ -106,11 +109,16 @@ window.AfficionadoAutoLink.applyToContainer(element, linksTxt, overrides, pageUr
 ├── docs/
 │   └── index.html      # Full documentation & live sandbox (https://afficionado.app/docs/)
 ├── generator/
-│   └── index.html      # Visual links.txt builder & editor (https://afficionado.app/generator/)
+│   └── index.html      # Visual links.txt & CSV/Sheets builder (https://afficionado.app/generator/)
+├── privacy/
+│   └── index.html      # Privacy Policy (https://afficionado.app/privacy/)
+├── terms/
+│   └── index.html      # Terms of Service (https://afficionado.app/terms/)
 ├── autolink.js         # Readable source script
 ├── autolink.min.js     # Minified production script
 ├── _headers            # Cache-Control headers for Cloudflare Pages / Netlify
 ├── ads.txt
+├── logo.png
 ├── robots.txt
 └── sitemap.xml
 ```
