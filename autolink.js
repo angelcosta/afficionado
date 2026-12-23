@@ -503,9 +503,18 @@
   function init() {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
+    if (window.__afficionadoAutoLinkInit) {
+      if ((isDebugQuery() || parseBool(SCRIPT_OVERRIDES.debug, false)) && typeof console !== 'undefined' && console.info) {
+        console.info('[autolink] Already initialized; skipping duplicate script tag.');
+      }
+      return;
+    }
+
     var src = SCRIPT_OVERRIDES.src !== null ? SCRIPT_OVERRIDES.src : DEFAULTS.src;
     var fetchUrl = normalizeUrl(src, window.location.href);
     if (!fetchUrl) return;
+
+    window.__afficionadoAutoLinkInit = true;
 
     fetch(fetchUrl)
       .then(function (res) {
