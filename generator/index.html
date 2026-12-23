@@ -150,6 +150,7 @@
       <textarea id="import-textarea" rows="5" spellcheck="false"
         placeholder="# Paste links.txt OR CSV / Google Sheets rows:&#10;Keyword, URL, Note&#10;&quot;WordPress hosting, WP hosting&quot;, https://example.com/wp, Main hosting partner&#10;Cloudflare, https://cloudflare.com, CDN affiliate"
         class="w-full rounded-lg border border-ink-200 bg-white font-mono text-xs p-3 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent"></textarea>
+      <div id="import-preview" class="hidden rounded-lg border border-ink-200 bg-white px-3.5 py-2.5 text-xs space-y-1"></div>
       <div class="flex items-center justify-between gap-3">
         <span id="import-status" class="text-xs text-ink-500"></span>
         <button type="button" id="apply-import-btn"
@@ -355,7 +356,13 @@
                   <input type="checkbox" id="opt-observe" checked class="w-4 h-4 rounded border-ink-300 accent-amber-600" />
                   Watch SPA updates
                 </label>
+                <label class="inline-flex items-center gap-2 text-xs text-ink-700 cursor-pointer"
+                  title="Or prefix individual keywords with = (e.g. =Go, =AWS) for per-keyword exact case">
+                  <input type="checkbox" id="opt-case-sensitive" class="w-4 h-4 rounded border-ink-300 accent-amber-600" />
+                  Case-sensitive (<code class="font-mono">@case-sensitive</code>)
+                </label>
               </div>
+              <p class="text-[11px] text-ink-400">Tip: to make only one acronym exact-case (like <code class="font-mono">=Go</code> or <code class="font-mono">=AWS</code>), prefix it with <code class="font-mono">=</code> in the keyword field.</p>
             </div>
 
             <!-- rel attributes -->
@@ -377,6 +384,28 @@
                   <span class="font-mono">noopener noreferrer</span>
                 </label>
               </div>
+            </div>
+
+            <!-- Click tracking hooks -->
+            <div class="space-y-2">
+              <span class="block text-xs font-semibold text-ink-700">
+                Send <code class="font-mono">affiliate_click</code> events to your analytics <span class="font-normal text-ink-400">(@track, opt-in)</span>
+              </span>
+              <div class="flex flex-wrap gap-3">
+                <label class="inline-flex items-center gap-2 text-xs bg-ink-50 border border-ink-200 px-3 py-1.5 rounded-md cursor-pointer">
+                  <input type="checkbox" id="track-ga4" class="w-3.5 h-3.5 accent-amber-600" />
+                  <span class="font-mono">ga4</span> <span class="text-ink-400">(gtag)</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs bg-ink-50 border border-ink-200 px-3 py-1.5 rounded-md cursor-pointer">
+                  <input type="checkbox" id="track-plausible" class="w-3.5 h-3.5 accent-amber-600" />
+                  <span class="font-mono">plausible</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs bg-ink-50 border border-ink-200 px-3 py-1.5 rounded-md cursor-pointer">
+                  <input type="checkbox" id="track-custom" class="w-3.5 h-3.5 accent-amber-600" />
+                  <span class="font-mono">custom</span> <span class="text-ink-400">(autolink:click)</span>
+                </label>
+              </div>
+              <p class="text-[11px] text-ink-400">Uses your site’s existing analytics script — Afficionado still collects zero data.</p>
             </div>
 
           </div>
@@ -443,6 +472,10 @@
               class="inline-flex items-center gap-1.5 bg-ink-700 hover:bg-ink-500 text-white text-xs font-medium px-3.5 py-2 rounded-md transition-colors">
               Copy file
             </button>
+            <button type="button" id="export-csv-btn"
+              class="inline-flex items-center gap-1.5 bg-ink-900 hover:bg-ink-700 text-ink-200 border border-ink-700 text-xs font-medium px-3 py-2 rounded-md transition-colors">
+              Export CSV
+            </button>
           </div>
         </div>
 
@@ -488,6 +521,7 @@
       <div class="flex flex-wrap justify-center gap-5 text-xs text-ink-400">
         <a href="/" class="hover:text-ink-700 transition-colors">Home</a>
         <a href="/docs/" class="hover:text-ink-700 transition-colors">Docs</a>
+        <a href="/changelog/" class="hover:text-ink-700 transition-colors">Changelog</a>
         <a href="https://feedback.afficionado.app" target="_blank" rel="noopener noreferrer"
           class="hover:text-ink-700 transition-colors">Feedback</a>
         <a href="/autolink.js" class="hover:text-ink-700 transition-colors">Script source</a>
@@ -536,9 +570,13 @@
     const optTitle = document.getElementById('opt-title');
     const optNewTab = document.getElementById('opt-new-tab');
     const optObserve = document.getElementById('opt-observe');
+    const optCaseSensitive = document.getElementById('opt-case-sensitive');
     const relSponsored = document.getElementById('rel-sponsored');
     const relNofollow = document.getElementById('rel-nofollow');
     const relNoopener = document.getElementById('rel-noopener');
+    const trackGa4 = document.getElementById('track-ga4');
+    const trackPlausible = document.getElementById('track-plausible');
+    const trackCustom = document.getElementById('track-custom');
     const hostRadios = document.querySelectorAll('input[name="host-mode"]');
     const customSrcWrap = document.getElementById('custom-src-wrap');
     const optSrc = document.getElementById('opt-src');
@@ -573,6 +611,15 @@
       return parts.join(' ');
     }
 
+    function getSelectedTrack() {
+      const parts = [];
+      if (trackGa4.checked) parts.push('ga4');
+      if (trackPlausible.checked) parts.push('plausible');
+      if (trackCustom.checked) parts.push('custom');
+      if (parts.length === 3) return 'all';
+      return parts.join(' ');
+    }
+
     function buildOutput() {
       const directiveLines = [];
       const linkLines = [];
@@ -592,6 +639,7 @@
       const classVal = optClass.value.trim();
       const titleVal = optTitle.value.trim();
       const relVal = getSelectedRel();
+      const trackVal = getSelectedTrack();
 
       if (includeVal) directiveLines.push(`@include ${includeVal}`);
       if (excludeVal) directiveLines.push(`@exclude ${excludeVal}`);
@@ -599,6 +647,8 @@
       if (!isNaN(maxPerKwVal) && maxPerKwVal > 0) directiveLines.push(`@max-per-keyword ${maxPerKwVal}`);
       if (skipUrlVal) directiveLines.push(`@skip-url ${skipUrlVal}`);
       if (utmVal) directiveLines.push(`@utm ${utmVal}`);
+      if (trackVal) directiveLines.push(`@track ${trackVal}`);
+      if (optCaseSensitive.checked) directiveLines.push('@case-sensitive true');
       if (classVal !== 'autolink') {
         directiveLines.push(`@class ${classVal || 'none'}`);
       }
@@ -1002,9 +1052,13 @@
       optTitle.value = '';
       optNewTab.checked = true;
       optObserve.checked = true;
+      optCaseSensitive.checked = false;
       relSponsored.checked = true;
       relNofollow.checked = false;
       relNoopener.checked = true;
+      trackGa4.checked = false;
+      trackPlausible.checked = false;
+      trackCustom.checked = false;
       document.querySelector('input[name="host-mode"][value="root"]').checked = true;
       customSrcWrap.classList.add('hidden');
       optSrc.value = '';
@@ -1023,7 +1077,7 @@
       buildOutput();
     });
 
-    [optOncePerUrl, optInclude, optExclude, optMaxLinks, optMaxPerKeyword, optSkipUrl, optUtm, optClass, optTitle, optNewTab, optObserve, relSponsored, relNofollow, relNoopener, optSrc].forEach(el => {
+    [optOncePerUrl, optInclude, optExclude, optMaxLinks, optMaxPerKeyword, optSkipUrl, optUtm, optClass, optTitle, optNewTab, optObserve, optCaseSensitive, relSponsored, relNofollow, relNoopener, trackGa4, trackPlausible, trackCustom, optSrc].forEach(el => {
       el.addEventListener('input', buildOutput);
       el.addEventListener('change', buildOutput);
     });
@@ -1079,22 +1133,44 @@
       });
     });
 
-    document.getElementById('download-btn').addEventListener('click', () => {
-      const content = (outputEl.dataset.raw || '') + '\n';
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'links.txt';
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById('download-btn').addEventListener('click', () => {
+      triggerDownload('links.txt', (outputEl.dataset.raw || '') + '\n', 'text/plain;charset=utf-8');
+    });
+
+    function escapeCsvCell(val) {
+      const s = String(val || '').replace(/[\r\n]+/g, ' ');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const csvRows = ['Keyword,URL,Note,Status'];
+      rules.forEach((row) => {
+        const kw = row.keywords.trim();
+        const u = row.url.trim();
+        if (!kw && !u) return;
+        const note = (row.note || '').trim();
+        const status = row.enabled === false ? 'paused' : 'active';
+        csvRows.push([kw, u, note, status].map(escapeCsvCell).join(','));
+      });
+      triggerDownload('afficionado-links.csv', csvRows.join('\n') + '\n', 'text/csv;charset=utf-8');
     });
 
     // Import panel
     const importPanel = document.getElementById('import-panel');
     const importTextarea = document.getElementById('import-textarea');
+    const importPreviewEl = document.getElementById('import-preview');
     const importStatus = document.getElementById('import-status');
 
     document.getElementById('open-import-btn').addEventListener('click', () => {
@@ -1112,7 +1188,8 @@
       const reader = new FileReader();
       reader.onload = () => {
         importTextarea.value = String(reader.result || '');
-        importStatus.textContent = `Loaded ${file.name} — click "Load into editor" to apply.`;
+        importStatus.textContent = `Loaded ${file.name} — review preview and click "Load into editor".`;
+        updateImportPreview();
       };
       reader.readAsText(file);
     });
@@ -1197,13 +1274,15 @@
       return null;
     }
 
-    document.getElementById('apply-import-btn').addEventListener('click', () => {
-      if (!window.AfficionadoAutoLink) return;
-      const raw = importTextarea.value;
-      const parsed = window.AfficionadoAutoLink.parseLinksFileWithSettings(raw, 'https://example.com/');
+    function isLikelySpreadsheetHeader(line) {
+      const lower = line.toLowerCase();
+      return /^(keyword|keywords|palavra-chave|term|phrase)[\t,;]\s*(url|link|destination|target)/i.test(lower);
+    }
 
-      // Parse lines in order: supports links.txt (# notes, # [paused], multi-keyword lines) AND CSV/TSV/Google Sheets rows
+    function parseImportText(raw) {
       const importedRules = [];
+      const skippedLines = [];
+      let directiveCount = 0;
       let pendingNote = '';
       const ignoredHeaders = new Set([
         'settings',
@@ -1211,13 +1290,14 @@
         'add at least one keyword and url on the left',
       ]);
 
-      raw.split(/\r?\n/).forEach(rawLine => {
+      raw.split(/\r?\n/).forEach((rawLine, idx) => {
         const line = rawLine.trim();
         if (!line) {
           pendingNote = '';
           return;
         }
         if (line.startsWith('@')) {
+          directiveCount++;
           pendingNote = '';
           return;
         }
@@ -1244,16 +1324,17 @@
           return;
         }
 
-        // Prefer CSV/TSV spreadsheet parser when line has tabs, quoted cells, or semicolon-delimited URL
+        if (isLikelySpreadsheetHeader(line)) {
+          return;
+        }
+
         let parsedRow = null;
         if (line.includes('\t') || line.includes('"') || line.includes(';')) {
           parsedRow = parseSpreadsheetRow(line);
         }
-        // Standard links.txt format (keyword1, keyword2, https://...)
         if (!parsedRow) {
           parsedRow = parseRuleLineForImport(line);
         }
-        // Fallback for unquoted 3+ column CSV (keyword, https://..., note[, status])
         if (!parsedRow) {
           parsedRow = parseSpreadsheetRow(line);
         }
@@ -1268,8 +1349,53 @@
             _showNote: Boolean(finalNote),
           });
           pendingNote = '';
+        } else {
+          skippedLines.push({ lineNum: idx + 1, text: line });
+          pendingNote = '';
         }
       });
+
+      return { importedRules, skippedLines, directiveCount };
+    }
+
+    function updateImportPreview() {
+      const raw = importTextarea.value;
+      if (!raw.trim()) {
+        importPreviewEl.classList.add('hidden');
+        importPreviewEl.innerHTML = '';
+        return;
+      }
+      const { importedRules, skippedLines, directiveCount } = parseImportText(raw);
+      const activeCount = importedRules.filter(r => r.enabled).length;
+      const pausedCount = importedRules.length - activeCount;
+
+      const summaryParts = [];
+      summaryParts.push(`<span class="font-semibold text-ink-900">${activeCount} active</span>`);
+      if (pausedCount) summaryParts.push(`<span class="text-ink-500">${pausedCount} paused</span>`);
+      if (directiveCount) summaryParts.push(`<span class="text-blue-700">${directiveCount} @setting${directiveCount === 1 ? '' : 's'}</span>`);
+      if (skippedLines.length) summaryParts.push(`<span class="text-amber-700 font-medium">${skippedLines.length} skipped</span>`);
+
+      let html = `<p class="text-ink-600">Preview: ${summaryParts.join(' &middot; ')}</p>`;
+      if (skippedLines.length) {
+        const previewSkipped = skippedLines.slice(0, 3).map(
+          s => `<p class="text-[11px] text-amber-700 font-mono truncate">Line ${s.lineNum} skipped (missing valid https:// or / URL): ${escapeHtml(s.text)}</p>`
+        ).join('');
+        html += previewSkipped;
+        if (skippedLines.length > 3) {
+          html += `<p class="text-[11px] text-ink-400">+ ${skippedLines.length - 3} more skipped line(s)</p>`;
+        }
+      }
+      importPreviewEl.innerHTML = html;
+      importPreviewEl.classList.remove('hidden');
+    }
+
+    importTextarea.addEventListener('input', updateImportPreview);
+
+    document.getElementById('apply-import-btn').addEventListener('click', () => {
+      if (!window.AfficionadoAutoLink) return;
+      const raw = importTextarea.value;
+      const parsed = window.AfficionadoAutoLink.parseLinksFileWithSettings(raw, 'https://example.com/');
+      const { importedRules, skippedLines } = parseImportText(raw);
 
       if (importedRules.length) {
         rules = importedRules;
@@ -1289,11 +1415,19 @@
       optTitle.value = cfg.title || '';
       optNewTab.checked = cfg.target === '_blank';
       optObserve.checked = cfg.observe;
+      optCaseSensitive.checked = Boolean(cfg.caseSensitive);
 
       const relTokens = (cfg.rel || '').toLowerCase().split(/\s+/).filter(Boolean);
       relSponsored.checked = relTokens.includes('sponsored');
       relNofollow.checked = relTokens.includes('nofollow');
       relNoopener.checked = relTokens.includes('noopener') || relTokens.includes('noreferrer');
+
+      const trackProviders = window.AfficionadoAutoLink.parseTrackProviders
+        ? window.AfficionadoAutoLink.parseTrackProviders(cfg.track)
+        : null;
+      trackGa4.checked = Boolean(trackProviders && trackProviders.ga4);
+      trackPlausible.checked = Boolean(trackProviders && trackProviders.plausible);
+      trackCustom.checked = Boolean(trackProviders && trackProviders.custom);
 
       renderRules();
       buildOutput();
@@ -1303,9 +1437,10 @@
       if (!importedRules.length) {
         importStatus.textContent = 'No valid keyword + URL rows found. Check that URLs start with https://, http://, or /.';
       } else {
+        const skipNote = skippedLines.length ? ` (${skippedLines.length} skipped)` : '';
         importStatus.textContent = pausedCount > 0
-          ? `Imported ${activeCount} active and ${pausedCount} paused rule(s).`
-          : `Imported ${activeCount} rule(s).`;
+          ? `Imported ${activeCount} active and ${pausedCount} paused rule(s)${skipNote}.`
+          : `Imported ${activeCount} rule(s)${skipNote}.`;
         setTimeout(() => importPanel.classList.add('hidden'), 600);
       }
     });
