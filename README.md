@@ -47,6 +47,7 @@ Settings can be defined inside `links.txt` using `@directives` (recommended) or 
 | `@include` / `@root` | `data-include` / `data-root` | `body` | CSS selector allowlist (e.g. `p, li`, `article p`) or `auto` for common article/post containers (falls back to `body`) |
 | `@exclude` | `data-exclude` | *(empty)* | CSS selector blacklist (e.g. `span, .sidebar, div.card`) |
 | `@max-links` | `data-max-links` | `0` (unlimited) | Cap total auto-links created per page (e.g. `5`; `0` or `none` for unlimited) |
+| `@max-per-keyword` | `data-max-per-keyword` | `0` (follows `@once`) | Cap occurrences per keyword on a page (e.g. `2` for long articles) |
 | `@skip-url` | `data-skip-url` | *(empty)* | Comma-separated paths/patterns to skip (e.g. `/checkout, /cart, /pricing, /admin*`) |
 | `@utm` | `data-utm` | *(empty)* | Auto-append UTM/query params (e.g. `utm_source=blog&utm_medium=autolink`) without overwriting existing params |
 | `@class` | `data-class` | `autolink` | CSS class added to generated links (`none` to omit) |
@@ -75,11 +76,12 @@ Every generated link receives `class="autolink"` (or your custom `@class`), `dat
 
 Append `?autolink_debug=1` to any page URL to highlight all auto-linked words on the page and log a summary in the browser console.
 
-## Targeting & Exclusions
+## Targeting, Exclusions & Self-Hosting
 
 - Automatically skips `h1`–`h6`, `nav`, `header`, `footer`, `aside`, ARIA landmarks (`navigation`, `banner`, `contentinfo`, `menu`, `menubar`), existing `<a>` links, `code`, `pre`, form inputs/labels/buttons, and `contenteditable`.
-- Opt out individual elements in HTML with `data-no-autolink` or `class="no-autolink"`.
+- Opt out individual elements with `data-no-autolink` or `class="no-autolink"`, or wrap Markdown/CMS sections in `<!-- no-autolink --> ... <!-- /no-autolink -->` comments.
 - Avoid bare `@exclude div` (since most pages wrap main content in container `<div>`s); use `@include auto`, specific selectors like `div.card`, or an allowlist like `@include p, li`.
+- **Zero tracking & self-hostable:** `autolink.min.js` sets no cookies and sends no telemetry. You can audit `autolink.js` or download `autolink.min.js` and host it directly on your own server.
 
 ## Remote & Multi-Site Hosting
 

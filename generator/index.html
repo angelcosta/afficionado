@@ -274,7 +274,7 @@
               </div>
             </div>
 
-            <!-- Page Cap & Skip URLs -->
+            <!-- Page Cap & Per-Keyword Cap -->
             <div class="grid sm:grid-cols-2 gap-5">
               <div class="space-y-1.5">
                 <label for="opt-max-links" class="block text-xs font-semibold text-ink-700">
@@ -282,9 +282,21 @@
                 </label>
                 <input type="number" id="opt-max-links" min="0" step="1" placeholder="Unlimited (e.g. 5)"
                   class="w-full px-3 py-2 rounded-md border border-ink-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent" />
-                <p class="text-[11px] text-ink-400">Stop adding links once a page reaches this cap. Leave empty or 0 for unlimited.</p>
+                <p class="text-[11px] text-ink-400">Total auto-links cap across the whole page (0 = unlimited).</p>
               </div>
 
+              <div class="space-y-1.5">
+                <label for="opt-max-per-keyword" class="block text-xs font-semibold text-ink-700">
+                  Max per keyword <span class="font-normal text-ink-400">(@max-per-keyword)</span>
+                </label>
+                <input type="number" id="opt-max-per-keyword" min="0" step="1" placeholder="Follows @once (e.g. 2)"
+                  class="w-full px-3 py-2 rounded-md border border-ink-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent" />
+                <p class="text-[11px] text-ink-400">Link each keyword up to N times on long articles (leave empty for default).</p>
+              </div>
+            </div>
+
+            <!-- Skip URLs & UTM Parameters -->
+            <div class="grid sm:grid-cols-2 gap-5">
               <div class="space-y-2">
                 <label for="opt-skip-url" class="block text-xs font-semibold text-ink-700">
                   Skip pages / paths <span class="font-normal text-ink-400">(@skip-url)</span>
@@ -302,16 +314,15 @@
                     class="chip-btn text-[11px] font-mono bg-ink-100 hover:bg-ink-200 text-ink-700 px-2 py-0.5 rounded transition-colors">+ /contact</button>
                 </div>
               </div>
-            </div>
 
-            <!-- UTM Parameters -->
-            <div class="space-y-1.5">
-              <label for="opt-utm" class="block text-xs font-semibold text-ink-700">
-                Auto-append UTM parameters <span class="font-normal text-ink-400">(@utm, optional)</span>
-              </label>
-              <input type="text" id="opt-utm" placeholder="e.g. utm_source=blog&utm_medium=autolink"
-                class="w-full px-3 py-2 rounded-md border border-ink-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent" />
-              <p class="text-[11px] text-ink-400">Merged safely into each link’s query string without overwriting params already set on a URL.</p>
+              <div class="space-y-1.5">
+                <label for="opt-utm" class="block text-xs font-semibold text-ink-700">
+                  Auto-append UTM params <span class="font-normal text-ink-400">(@utm)</span>
+                </label>
+                <input type="text" id="opt-utm" placeholder="e.g. utm_source=blog&utm_medium=autolink"
+                  class="w-full px-3 py-2 rounded-md border border-ink-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent" />
+                <p class="text-[11px] text-ink-400">Merged safely without overwriting params already on a URL.</p>
+              </div>
             </div>
 
             <!-- Class, Tooltip & Behavior -->
@@ -518,6 +529,7 @@
     const optInclude = document.getElementById('opt-include');
     const optExclude = document.getElementById('opt-exclude');
     const optMaxLinks = document.getElementById('opt-max-links');
+    const optMaxPerKeyword = document.getElementById('opt-max-per-keyword');
     const optSkipUrl = document.getElementById('opt-skip-url');
     const optUtm = document.getElementById('opt-utm');
     const optClass = document.getElementById('opt-class');
@@ -574,6 +586,7 @@
       const includeVal = optInclude.value.trim();
       const excludeVal = optExclude.value.trim();
       const maxLinksVal = parseInt(optMaxLinks.value.trim(), 10);
+      const maxPerKwVal = parseInt(optMaxPerKeyword.value.trim(), 10);
       const skipUrlVal = optSkipUrl.value.trim();
       const utmVal = optUtm.value.trim().replace(/^[?&]+/, '');
       const classVal = optClass.value.trim();
@@ -583,6 +596,7 @@
       if (includeVal) directiveLines.push(`@include ${includeVal}`);
       if (excludeVal) directiveLines.push(`@exclude ${excludeVal}`);
       if (!isNaN(maxLinksVal) && maxLinksVal > 0) directiveLines.push(`@max-links ${maxLinksVal}`);
+      if (!isNaN(maxPerKwVal) && maxPerKwVal > 0) directiveLines.push(`@max-per-keyword ${maxPerKwVal}`);
       if (skipUrlVal) directiveLines.push(`@skip-url ${skipUrlVal}`);
       if (utmVal) directiveLines.push(`@utm ${utmVal}`);
       if (classVal !== 'autolink') {
@@ -981,6 +995,7 @@
       optInclude.value = '';
       optExclude.value = '';
       optMaxLinks.value = '';
+      optMaxPerKeyword.value = '';
       optSkipUrl.value = '';
       optUtm.value = '';
       optClass.value = 'autolink';
@@ -1008,7 +1023,7 @@
       buildOutput();
     });
 
-    [optOncePerUrl, optInclude, optExclude, optMaxLinks, optSkipUrl, optUtm, optClass, optTitle, optNewTab, optObserve, relSponsored, relNofollow, relNoopener, optSrc].forEach(el => {
+    [optOncePerUrl, optInclude, optExclude, optMaxLinks, optMaxPerKeyword, optSkipUrl, optUtm, optClass, optTitle, optNewTab, optObserve, relSponsored, relNofollow, relNoopener, optSrc].forEach(el => {
       el.addEventListener('input', buildOutput);
       el.addEventListener('change', buildOutput);
     });
@@ -1267,6 +1282,7 @@
       optInclude.value = cfg.rootSelector || '';
       optExclude.value = cfg.excludeSelector || '';
       optMaxLinks.value = cfg.maxLinks > 0 ? String(cfg.maxLinks) : '';
+      optMaxPerKeyword.value = cfg.maxPerKeyword > 0 ? String(cfg.maxPerKeyword) : '';
       optSkipUrl.value = cfg.skipUrls || '';
       optUtm.value = cfg.utm || '';
       optClass.value = cfg.linkClass || '';

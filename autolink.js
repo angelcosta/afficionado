@@ -43,6 +43,7 @@
     once: true,
     oncePerUrl: true,
     maxLinks: 0,
+    maxPerKeyword: 0,
     rootSelector: '',
     excludeSelector: '',
     skipUrls: '',
@@ -61,6 +62,7 @@
     once: readScriptAttr('data-once'),
     oncePerUrl: readScriptAttr('data-once-per-url'),
     maxLinks: readScriptAttr('data-max-links'),
+    maxPerKeyword: readScriptAttr('data-max-per-keyword'),
     rootSelector: readScriptAttr('data-include') !== null
       ? readScriptAttr('data-include')
       : readScriptAttr('data-root'),
@@ -187,6 +189,8 @@
             settings.oncePerUrl = parseBool(dirVal, DEFAULTS.oncePerUrl);
           } else if (dirName === 'max-links') {
             settings.maxLinks = parseMaxLinks(dirVal, DEFAULTS.maxLinks);
+          } else if (dirName === 'max-per-keyword') {
+            settings.maxPerKeyword = parseMaxLinks(dirVal, DEFAULTS.maxPerKeyword);
           } else if (dirName === 'skip-url') {
             settings.skipUrls = parseOptionalValue(dirVal);
           } else if (dirName === 'utm') {
@@ -283,6 +287,9 @@
       maxLinks: so.maxLinks !== null && so.maxLinks !== undefined
         ? parseMaxLinks(so.maxLinks, DEFAULTS.maxLinks)
         : (fs.maxLinks !== undefined ? fs.maxLinks : DEFAULTS.maxLinks),
+      maxPerKeyword: so.maxPerKeyword !== null && so.maxPerKeyword !== undefined
+        ? parseMaxLinks(so.maxPerKeyword, DEFAULTS.maxPerKeyword)
+        : (fs.maxPerKeyword !== undefined ? fs.maxPerKeyword : DEFAULTS.maxPerKeyword),
       rootSelector: so.rootSelector !== null && so.rootSelector !== undefined
         ? parseOptionalValue(so.rootSelector)
         : (fs.rootSelector !== undefined ? fs.rootSelector : DEFAULTS.rootSelector),
@@ -353,23 +360,55 @@
     return false;
   }
 
+  function parseCommentMarker(node) {
+    if (!node || node.nodeType !== 8) return 0;
+    var val = String(node.nodeValue || '').trim().toLowerCase();
+    if (val === 'no-autolink' || val === 'autolink:off' || val === 'afficionado:off') return 1;
+    if (val === '/no-autolink' || val === 'end no-autolink' || val === 'autolink:on' || val === 'afficionado:on') return -1;
+    return 0;
+  }
+
+  function isInsideCommentSkip(node) {
+    var cur = node;
+    while (cur && cur.parentNode) {
+      var prev = cur.previousSibling;
+      while (prev) {
+        var marker = parseCommentMarker(prev);
+        if (marker === -1) break;
+        if (marker === 1) return true;
+        prev = prev.previousSibling;
+      }
+      cur = cur.parentNode;
+    }
+    return false;
+  }
+
   function hasExcludedAncestor(node, excludeSelector) {
     var parent = node.nodeType === 1 ? node : node.parentElement;
     while (parent) {
       if (isExcludedElement(parent, excludeSelector)) return true;
       parent = parent.parentElement;
     }
-    return false;
+    return isInsideCommentSkip(node);
   }
 
-  function collectTextNodes(node, out, seenNodes, excludeSelector) {
+  function collectTextNodes(node, out, seenNodes, excludeSelector, ctx) {
     if (!node) return;
+    if (node.nodeType === 8) {
+      if (ctx) {
+        var marker = parseCommentMarker(node);
+        if (marker === 1) ctx.skip += 1;
+        else if (marker === -1 && ctx.skip > 0) ctx.skip -= 1;
+      }
+      return;
+    }
     if (node.nodeType === 1) {
       if (isExcludedElement(node, excludeSelector)) return;
       for (var child = node.firstChild; child; child = child.nextSibling) {
-        collectTextNodes(child, out, seenNodes, excludeSelector);
+        collectTextNodes(child, out, seenNodes, excludeSelector, ctx);
       }
     } else if (node.nodeType === 3) {
+      if (ctx && ctx.skip > 0) return;
       if (node.nodeValue && node.nodeValue.trim()) {
         if (seenNodes) {
           if (seenNodes.has(node)) return;
@@ -476,6 +515,9 @@
     }
     if (maxLinks && state.count >= maxLinks) return 0;
 
+    var keyLimit = config.maxPerKeyword > 0 ? config.maxPerKeyword : (config.once ? 1 : 0);
+    var urlLimit = config.oncePerUrl ? (config.maxPerKeyword > 0 ? config.maxPerKeyword : 1) : 0;
+
     var linkedKeys = state.keys || state;
     var linkedUrls = state.urls || Object.create(null);
 
@@ -505,22 +547,20 @@
         continue;
       }
 
-      if (config.once && linkedKeys[key]) {
+      var keyCount = typeof linkedKeys[key] === 'number' ? linkedKeys[key] : (linkedKeys[key] ? 1 : 0);
+      if (keyLimit && keyCount >= keyLimit) {
         continue;
       }
 
-      if (config.oncePerUrl && linkedUrls[entry.canonicalUrl]) {
+      var urlCount = typeof linkedUrls[entry.canonicalUrl] === 'number'
+        ? linkedUrls[entry.canonicalUrl]
+        : (linkedUrls[entry.canonicalUrl] ? 1 : 0);
+      if (urlLimit && urlCount >= urlLimit) {
         continue;
       }
 
-      if (config.once) {
-        linkedKeys[key] = true;
-      }
-
-      if (config.oncePerUrl) {
-        linkedUrls[entry.canonicalUrl] = true;
-      }
-
+      linkedKeys[key] = keyCount + 1;
+      linkedUrls[entry.canonicalUrl] = urlCount + 1;
       state.count += 1;
 
       replacements.push({
@@ -586,7 +626,7 @@
       var node = nodes[i];
       if (!node || !node.isConnected) continue;
       if (hasExcludedAncestor(node, excludeSelector)) continue;
-      collectTextNodes(node, textNodes, seenNodes, excludeSelector);
+      collectTextNodes(node, textNodes, seenNodes, excludeSelector, { skip: 0 });
     }
 
     for (var j = 0; j < textNodes.length; j++) {
