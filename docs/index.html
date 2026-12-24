@@ -460,6 +460,18 @@ café especial, <span class="text-green-300">/guia/cafe-especial</span></pre>
                 <td class="py-3 px-4 text-xs text-ink-500">Auto-append query/UTM params (e.g. <code class="font-mono">utm_source=blog&amp;utm_medium=autolink</code>) without overwriting existing URL params.</td>
               </tr>
               <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@track</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-track</td>
+                <td class="py-3 px-4 font-mono text-xs">(empty)</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Opt-in click event hooks for your own analytics: <code class="font-mono">ga4</code>, <code class="font-mono">plausible</code>, <code class="font-mono">custom</code> (<code class="font-mono">autolink:click</code> event), or <code class="font-mono">all</code>.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">@case-sensitive</td>
+                <td class="py-3 px-4 font-mono text-xs text-ink-900">data-case-sensitive</td>
+                <td class="py-3 px-4 font-mono text-xs">false</td>
+                <td class="py-3 px-4 text-xs text-ink-500">Require exact letter casing for all keywords (or prefix a single keyword with <code class="font-mono">=</code> like <code class="font-mono">=Go</code> or <code class="font-mono">=AWS</code>).</td>
+              </tr>
+              <tr>
                 <td class="py-3 px-4 font-mono text-xs text-ink-900">@class</td>
                 <td class="py-3 px-4 font-mono text-xs text-ink-900">data-class</td>
                 <td class="py-3 px-4 font-mono text-xs">autolink</td>
@@ -839,6 +851,7 @@ café especial, <span class="text-green-300">/guia/cafe-especial</span></pre>
       <div class="flex flex-wrap justify-center gap-5 text-xs text-ink-400">
         <a href="/" class="hover:text-ink-700 transition-colors">Home</a>
         <a href="/generator/" class="hover:text-ink-700 transition-colors">Generator</a>
+        <a href="/changelog/" class="hover:text-ink-700 transition-colors">Changelog</a>
         <a href="https://feedback.afficionado.app" target="_blank" rel="noopener noreferrer"
           class="hover:text-ink-700 transition-colors">Feedback</a>
         <a href="/autolink.js" class="hover:text-ink-700 transition-colors">Script source</a>

@@ -44,10 +44,12 @@
     oncePerUrl: true,
     maxLinks: 0,
     maxPerKeyword: 0,
+    caseSensitive: false,
     rootSelector: '',
     excludeSelector: '',
     skipUrls: '',
     utm: '',
+    track: '',
     linkClass: 'autolink',
     observe: true,
     debug: false,
@@ -63,12 +65,14 @@
     oncePerUrl: readScriptAttr('data-once-per-url'),
     maxLinks: readScriptAttr('data-max-links'),
     maxPerKeyword: readScriptAttr('data-max-per-keyword'),
+    caseSensitive: readScriptAttr('data-case-sensitive'),
     rootSelector: readScriptAttr('data-include') !== null
       ? readScriptAttr('data-include')
       : readScriptAttr('data-root'),
     excludeSelector: readScriptAttr('data-exclude'),
     skipUrls: readScriptAttr('data-skip-url'),
     utm: readScriptAttr('data-utm'),
+    track: readScriptAttr('data-track'),
     linkClass: readScriptAttr('data-class'),
     observe: readScriptAttr('data-observe'),
     debug: readScriptAttr('data-debug'),
@@ -191,10 +195,14 @@
             settings.maxLinks = parseMaxLinks(dirVal, DEFAULTS.maxLinks);
           } else if (dirName === 'max-per-keyword') {
             settings.maxPerKeyword = parseMaxLinks(dirVal, DEFAULTS.maxPerKeyword);
+          } else if (dirName === 'case-sensitive') {
+            settings.caseSensitive = parseBool(dirVal, DEFAULTS.caseSensitive);
           } else if (dirName === 'skip-url') {
             settings.skipUrls = parseOptionalValue(dirVal);
           } else if (dirName === 'utm') {
             settings.utm = parseOptionalValue(dirVal);
+          } else if (dirName === 'track') {
+            settings.track = parseOptionalValue(dirVal);
           } else if (dirName === 'observe') {
             settings.observe = parseBool(dirVal, DEFAULTS.observe);
           } else if (dirName === 'debug') {
@@ -208,6 +216,7 @@
       //   keyword1, https://example.com
       //   keyword1, keyword2, https://example.com
       //   keyword1 | keyword2, https://example.com
+      //   =ExactCase, https://example.com  (per-keyword case-sensitive)
       var match = line.match(/^(.+)\s*,\s*((?:https?:\/\/|\/)\S*)$/i);
       if (!match) continue;
 
@@ -225,13 +234,24 @@
         var keyword = keywordList[k].replace(/\s+/g, ' ').trim();
         if (!keyword) continue;
 
+        var caseSensitive = false;
+        if (keyword.charAt(0) === '=' && keyword.length > 1) {
+          caseSensitive = true;
+          keyword = keyword.slice(1).replace(/\s+/g, ' ').trim();
+          if (!keyword) continue;
+        }
+
         var key = normalizeKeyword(keyword);
-        if (seen[key]) continue;
-        seen[key] = true;
+        var exactKey = keyword;
+        var seenKey = caseSensitive ? 'cs:' + exactKey : 'ci:' + key;
+        if (seen[seenKey]) continue;
+        seen[seenKey] = true;
 
         entries.push({
           keyword: keyword,
           key: key,
+          exactKey: exactKey,
+          caseSensitive: caseSensitive,
           url: safeUrl,
           canonicalUrl: canonical,
         });
@@ -290,6 +310,9 @@
       maxPerKeyword: so.maxPerKeyword !== null && so.maxPerKeyword !== undefined
         ? parseMaxLinks(so.maxPerKeyword, DEFAULTS.maxPerKeyword)
         : (fs.maxPerKeyword !== undefined ? fs.maxPerKeyword : DEFAULTS.maxPerKeyword),
+      caseSensitive: so.caseSensitive !== null && so.caseSensitive !== undefined
+        ? parseBool(so.caseSensitive, DEFAULTS.caseSensitive)
+        : (fs.caseSensitive !== undefined ? fs.caseSensitive : DEFAULTS.caseSensitive),
       rootSelector: so.rootSelector !== null && so.rootSelector !== undefined
         ? parseOptionalValue(so.rootSelector)
         : (fs.rootSelector !== undefined ? fs.rootSelector : DEFAULTS.rootSelector),
@@ -302,6 +325,9 @@
       utm: so.utm !== null && so.utm !== undefined
         ? parseOptionalValue(so.utm)
         : (fs.utm !== undefined ? fs.utm : DEFAULTS.utm),
+      track: so.track !== null && so.track !== undefined
+        ? parseOptionalValue(so.track)
+        : (fs.track !== undefined ? fs.track : DEFAULTS.track),
       linkClass: so.linkClass !== null && so.linkClass !== undefined
         ? parseOptionalValue(so.linkClass)
         : (fs.linkClass !== undefined ? fs.linkClass : DEFAULTS.linkClass),
@@ -314,20 +340,31 @@
     };
   }
 
-  function buildMatcher(entries) {
+  function buildMatcher(entries, globalCaseSensitive) {
     if (!entries.length) return null;
     var parts = [];
     var map = Object.create(null);
+    var exactMap = Object.create(null);
+    var ciMap = Object.create(null);
 
     for (var i = 0; i < entries.length; i++) {
       var entry = entries[i];
       parts.push(escapeRegex(entry.keyword).replace(/ /g, '\\s+'));
-      map[entry.key] = entry;
+      var exact = entry.exactKey || entry.keyword;
+      if (globalCaseSensitive || entry.caseSensitive) {
+        if (!exactMap[exact]) exactMap[exact] = entry;
+      } else {
+        if (!ciMap[entry.key]) ciMap[entry.key] = entry;
+      }
+      if (!map[entry.key]) map[entry.key] = entry;
     }
 
     return {
-      regex: new RegExp(parts.join('|'), 'gi'),
+      regex: new RegExp(parts.join('|'), globalCaseSensitive ? 'g' : 'gi'),
       map: map,
+      exactMap: exactMap,
+      ciMap: ciMap,
+      caseSensitive: Boolean(globalCaseSensitive),
     };
   }
 
@@ -539,15 +576,18 @@
         continue;
       }
 
+      var exact = matchedText.replace(/\s+/g, ' ').trim();
       var key = normalizeKeyword(matchedText);
-      var entry = matcher.map[key];
+      var entry = (matcher.exactMap && matcher.exactMap[exact]) ||
+        (matcher.ciMap ? matcher.ciMap[key] : matcher.map[key]);
       if (!entry) continue;
 
       if (entry.canonicalUrl === currentCanonicalUrl) {
         continue;
       }
 
-      var keyCount = typeof linkedKeys[key] === 'number' ? linkedKeys[key] : (linkedKeys[key] ? 1 : 0);
+      var stateKey = (entry.caseSensitive || config.caseSensitive) ? exact : key;
+      var keyCount = typeof linkedKeys[stateKey] === 'number' ? linkedKeys[stateKey] : (linkedKeys[stateKey] ? 1 : 0);
       if (keyLimit && keyCount >= keyLimit) {
         continue;
       }
@@ -559,7 +599,7 @@
         continue;
       }
 
-      linkedKeys[key] = keyCount + 1;
+      linkedKeys[stateKey] = keyCount + 1;
       linkedUrls[entry.canonicalUrl] = urlCount + 1;
       state.count += 1;
 
@@ -637,6 +677,100 @@
     return created;
   }
 
+  function parseTrackProviders(trackSetting) {
+    var raw = String(trackSetting || '').trim().toLowerCase();
+    if (!raw || raw === 'none' || raw === 'false' || raw === 'off' || raw === '0') {
+      return null;
+    }
+    var tokens = raw.split(/[\s,|]+/);
+    var out = { ga4: false, plausible: false, custom: false };
+    for (var i = 0; i < tokens.length; i++) {
+      var t = tokens[i];
+      if (t === 'all' || t === 'true' || t === '1') {
+        out.ga4 = true;
+        out.plausible = true;
+        out.custom = true;
+      } else if (t === 'ga4' || t === 'gtag' || t === 'ga') {
+        out.ga4 = true;
+      } else if (t === 'plausible') {
+        out.plausible = true;
+      } else if (t === 'custom' || t === 'event') {
+        out.custom = true;
+      }
+    }
+    return (out.ga4 || out.plausible || out.custom) ? out : null;
+  }
+
+  function dispatchTrackEvent(linkEl, providers, debugMode) {
+    if (!linkEl || !providers || typeof window === 'undefined') return;
+    var payload = {
+      keyword: linkEl.getAttribute('data-autolink-keyword') || linkEl.textContent || '',
+      url: linkEl.href || linkEl.getAttribute('href') || '',
+      text: linkEl.textContent || '',
+    };
+
+    if (providers.ga4 && typeof window.gtag === 'function') {
+      try {
+        window.gtag('event', 'affiliate_click', {
+          keyword: payload.keyword,
+          link_url: payload.url,
+          link_text: payload.text,
+        });
+      } catch (_) {}
+    }
+
+    if (providers.plausible && typeof window.plausible === 'function') {
+      try {
+        window.plausible('affiliate_click', {
+          props: {
+            keyword: payload.keyword,
+            url: payload.url,
+          },
+        });
+      } catch (_) {}
+    }
+
+    if (providers.custom && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      try {
+        window.dispatchEvent(new CustomEvent('autolink:click', { detail: payload }));
+      } catch (_) {}
+    }
+
+    if (debugMode && typeof console !== 'undefined' && console.info) {
+      console.info('[autolink] Tracked affiliate_click', payload);
+    }
+  }
+
+  function findAutoLinkAncestor(target) {
+    var el = target;
+    while (el && el.nodeType !== 1) {
+      el = el.parentElement || el.parentNode;
+    }
+    while (el && el.nodeType === 1) {
+      if (el.tagName === 'A' && el.getAttribute('data-autolink') === 'true') {
+        return el;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function attachClickTracking(doc, trackSetting, debugMode) {
+    var providers = parseTrackProviders(trackSetting);
+    if (!providers || !doc || typeof doc.addEventListener !== 'function') return;
+
+    doc.addEventListener('click', function (e) {
+      var link = findAutoLinkAncestor(e && e.target);
+      if (link) dispatchTrackEvent(link, providers, debugMode);
+    });
+
+    doc.addEventListener('auxclick', function (e) {
+      if (!e || e.button !== 1) return;
+      var link = findAutoLinkAncestor(e.target);
+      if (link) dispatchTrackEvent(link, providers, debugMode);
+    });
+  }
+
   function isDebugQuery() {
     try {
       if (typeof window === 'undefined' || !window.location) return false;
@@ -682,7 +816,7 @@
         var parsed = parseLinksFileWithSettings(text, window.location.href);
         var config = resolveConfig(parsed.settings, SCRIPT_OVERRIDES);
         var debugMode = config.debug || isDebugQuery();
-        var matcher = buildMatcher(parsed.entries);
+        var matcher = buildMatcher(parsed.entries, config.caseSensitive);
 
         if (!matcher) {
           if (debugMode && typeof console !== 'undefined' && console.info) {
@@ -699,6 +833,10 @@
 
         if (debugMode) {
           enableDebugHighlight(document);
+        }
+
+        if (config.track) {
+          attachClickTracking(document, config.track, debugMode);
         }
 
         function applyToRoots(targetNodes) {
@@ -795,7 +933,7 @@
     var baseHref = pageHref || (typeof window !== 'undefined' ? window.location.href : 'https://example.com/');
     var parsed = parseLinksFileWithSettings(linksText, baseHref);
     var config = resolveConfig(parsed.settings, overrides || {});
-    var matcher = buildMatcher(parsed.entries);
+    var matcher = buildMatcher(parsed.entries, config.caseSensitive);
     var state = { keys: Object.create(null), urls: Object.create(null), count: 0 };
     var skipped = shouldSkipUrl(baseHref, config.skipUrls);
     var created = 0;
@@ -835,6 +973,8 @@
     isWordBoundary: isWordBoundary,
     shouldSkipUrl: shouldSkipUrl,
     appendUtmParams: appendUtmParams,
+    parseTrackProviders: parseTrackProviders,
+    dispatchTrackEvent: dispatchTrackEvent,
     processTextNode: processTextNode,
     runOnNodes: runOnNodes,
     getRoots: getRoots,

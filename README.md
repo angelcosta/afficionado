@@ -5,6 +5,7 @@ Platform-agnostic automatic affiliate linker powered by a single `<script>` tag 
 - **Website:** https://afficionado.app/
 - **Documentation & Live Sandbox:** https://afficionado.app/docs/
 - **links.txt Generator:** https://afficionado.app/generator/
+- **Changelog:** https://afficionado.app/changelog/
 - **Feedback & Bug Reports:** https://feedback.afficionado.app
 - **Contact:** hello@afficionado.app
 - **Script (minified):** https://afficionado.app/autolink.min.js
@@ -51,6 +52,8 @@ Settings can be defined inside `links.txt` using `@directives` (recommended) or 
 | `@max-per-keyword` | `data-max-per-keyword` | `0` (follows `@once`) | Cap occurrences per keyword on a page (e.g. `2` for long articles) |
 | `@skip-url` | `data-skip-url` | *(empty)* | Comma-separated paths/patterns to skip (e.g. `/checkout, /cart, /pricing, /admin*`) |
 | `@utm` | `data-utm` | *(empty)* | Auto-append UTM/query params (e.g. `utm_source=blog&utm_medium=autolink`) without overwriting existing params |
+| `@track` | `data-track` | *(empty)* | Opt-in click events for your existing analytics: `ga4`, `plausible`, `custom` (`autolink:click`), or `all` |
+| `@case-sensitive` | `data-case-sensitive` | `false` | Require exact casing globally (or prefix individual keywords with `=`, e.g. `=Go`, `=AWS`) |
 | `@class` | `data-class` | `autolink` | CSS class added to generated links (`none` to omit) |
 | `@once` | `data-once` | `true` | Link only the first occurrence per keyword (`false` links all) |
 | `@once-per-url` | `data-once-per-url` | *follows `@once`* | Avoid linking two synonym keywords to the same URL on one page |
@@ -65,7 +68,7 @@ Settings can be defined inside `links.txt` using `@directives` (recommended) or 
 
 ## Styling & Analytics Hooks
 
-Every generated link receives `class="autolink"` (or your custom `@class`), `data-autolink="true"`, and `data-autolink-keyword="<keyword>"` (useful for tracking clicks in your own Plausible, GA4, or Clicky setup):
+Every generated link receives `class="autolink"` (or your custom `@class`), `data-autolink="true"`, and `data-autolink-keyword="<keyword>"` (useful for tracking clicks in your own Plausible, GA4, or Clicky setup — or enable `@track ga4` / `@track plausible` / `@track all` for automatic `affiliate_click` events):
 
 ```css
 .autolink {
@@ -113,6 +116,8 @@ window.AfficionadoAutoLink.applyToContainer(element, linksTxt, overrides, pageUr
 │   └── index.html      # Full documentation & live sandbox (https://afficionado.app/docs/)
 ├── generator/
 │   └── index.html      # Visual links.txt & CSV/Sheets builder (https://afficionado.app/generator/)
+├── changelog/
+│   └── index.html      # Public release history (https://afficionado.app/changelog/)
 ├── privacy/
 │   └── index.html      # Privacy Policy (https://afficionado.app/privacy/)
 ├── terms/
