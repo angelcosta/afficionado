@@ -4,9 +4,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentation — Afficionado Auto-Linker</title>
+  <title>Documentation — Afficionado Affiliate Auto-Linker</title>
   <meta name="description"
-    content="Complete documentation for Afficionado: quick start, live sandbox, links.txt format, @settings directives, CSS styling, platform guides, remote hosting (CORS), and troubleshooting." />
+    content="Complete Afficionado documentation: 2-step setup, interactive live sandbox, links.txt format, @directives (@max-links, @utm, @track, @case-sensitive), platform guides, and debugging." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#d97706" />
+  <link rel="canonical" href="https://afficionado.app/docs/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Afficionado" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://afficionado.app/docs/" />
+  <meta property="og:title" content="Documentation — Afficionado Affiliate Auto-Linker" />
+  <meta property="og:description"
+    content="Quick start, live sandbox, links.txt format, @settings directives, platform setup guides, remote CORS hosting, and troubleshooting." />
+  <meta property="og:image" content="https://afficionado.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Afficionado Auto-Linker documentation and links.txt reference" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Documentation — Afficionado Affiliate Auto-Linker" />
+  <meta name="twitter:description"
+    content="Quick start, live sandbox, links.txt format, @settings directives, platform setup guides, and troubleshooting." />
+  <meta name="twitter:image" content="https://afficionado.app/og-image.png" />
+  <meta name="twitter:image:alt" content="Afficionado Auto-Linker documentation" />
+
+  <!-- Structured Data (SEO & GEO) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Afficionado Auto-Linker Documentation",
+        "description": "Complete documentation for installing and configuring Afficionado autolink.min.js and links.txt across any website platform.",
+        "url": "https://afficionado.app/docs/",
+        "image": "https://afficionado.app/og-image.png",
+        "dateModified": "2026-12-24",
+        "author": { "@type": "Organization", "name": "Afficionado", "url": "https://afficionado.app/" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Afficionado",
+          "url": "https://afficionado.app/",
+          "logo": { "@type": "ImageObject", "url": "https://afficionado.app/logo.png" }
+        }
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to add automatic affiliate links to any website with Afficionado",
+        "description": "Install Afficionado Auto-Linker in two steps using a plain links.txt file and one script tag.",
+        "totalTime": "PT2M",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Create a links.txt file",
+            "text": "Create a plain text links.txt file at your site root (or any CORS-enabled URL) listing keywords and destination affiliate URLs, plus optional @directives."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Add the autolink.min.js script tag",
+            "text": "Paste <script src=\"https://afficionado.app/autolink.min.js\" defer><\/script> before the closing </body> tag of your website."
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://afficionado.app/" },
+          { "@type": "ListItem", "position": 2, "name": "Documentation", "item": "https://afficionado.app/docs/" }
+        ]
+      }
+    ]
+  }
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -855,8 +933,8 @@ café especial, <span class="text-green-300">/guia/cafe-especial</span></pre>
         <a href="https://feedback.afficionado.app" target="_blank" rel="noopener noreferrer"
           class="hover:text-ink-700 transition-colors">Feedback</a>
         <a href="/autolink.js" class="hover:text-ink-700 transition-colors">Script source</a>
-        <a href="/privacy" class="hover:text-ink-700 transition-colors">Privacy</a>
-        <a href="/terms" class="hover:text-ink-700 transition-colors">Terms</a>
+        <a href="/privacy/" class="hover:text-ink-700 transition-colors">Privacy</a>
+        <a href="/terms/" class="hover:text-ink-700 transition-colors">Terms</a>
         <a href="mailto:hello@afficionado.app" class="hover:text-ink-700 transition-colors">hello@afficionado.app</a>
       </div>
     </div>

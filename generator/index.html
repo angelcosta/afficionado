@@ -4,9 +4,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>links.txt Generator — Afficionado Auto-Linker</title>
+  <title>Free links.txt Generator &amp; CSV Importer — Afficionado</title>
   <meta name="description"
-    content="Visual links.txt builder and editor for Afficionado. Add keywords, group synonyms per URL, configure @include/@exclude rules, preview live, and download your links.txt file." />
+    content="Build and edit your Afficionado links.txt visually in your browser. Group synonyms, import CSV or Google Sheets with live preview, export CSV, test rules live, and copy your embed tag." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#d97706" />
+  <link rel="canonical" href="https://afficionado.app/generator/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Afficionado" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://afficionado.app/generator/" />
+  <meta property="og:title" content="Free links.txt Generator & CSV Importer — Afficionado" />
+  <meta property="og:description"
+    content="Visual links.txt editor for Afficionado. Import CSV or Google Sheets with live preview, configure @track and @case-sensitive rules, test matches live, and export." />
+  <meta property="og:image" content="https://afficionado.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Afficionado links.txt Generator — free browser tool" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free links.txt Generator & CSV Importer — Afficionado" />
+  <meta name="twitter:description"
+    content="Visual links.txt builder with CSV/Google Sheets import preview, CSV export, and live rule testing." />
+  <meta name="twitter:image" content="https://afficionado.app/og-image.png" />
+  <meta name="twitter:image:alt" content="Afficionado links.txt Generator" />
+
+  <!-- Structured Data (SEO & GEO) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Afficionado links.txt Generator",
+        "url": "https://afficionado.app/generator/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "image": "https://afficionado.app/og-image.png",
+        "description": "Free browser-based visual editor for Afficionado links.txt files with Active/Paused toggles, per-rule notes, CSV and Google Sheets import with live preview, CSV export, and live keyword match testing.",
+        "publisher": { "@type": "Organization", "name": "Afficionado", "url": "https://afficionado.app/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://afficionado.app/" },
+          { "@type": "ListItem", "position": 2, "name": "links.txt Generator", "item": "https://afficionado.app/generator/" }
+        ]
+      }
+    ]
+  }
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -525,8 +581,8 @@
         <a href="https://feedback.afficionado.app" target="_blank" rel="noopener noreferrer"
           class="hover:text-ink-700 transition-colors">Feedback</a>
         <a href="/autolink.js" class="hover:text-ink-700 transition-colors">Script source</a>
-        <a href="/privacy" class="hover:text-ink-700 transition-colors">Privacy</a>
-        <a href="/terms" class="hover:text-ink-700 transition-colors">Terms</a>
+        <a href="/privacy/" class="hover:text-ink-700 transition-colors">Privacy</a>
+        <a href="/terms/" class="hover:text-ink-700 transition-colors">Terms</a>
         <a href="mailto:hello@afficionado.app" class="hover:text-ink-700 transition-colors">hello@afficionado.app</a>
       </div>
     </div>

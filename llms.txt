@@ -1,0 +1,23 @@
+# Afficionado
+
+> Afficionado is a free, zero-dependency, platform-agnostic JavaScript affiliate auto-linker powered by a single `<script>` tag (`autolink.min.js`, ~6 KB gzipped) and a plain text `links.txt` file. It automatically converts keywords into SEO-safe affiliate links (`rel="nofollow sponsored"`) on any website — WordPress, Webflow, Shopify, Ghost, Squarespace, Discourse, XenForo, Invision Community (IPS), Next.js, or static HTML — with zero cookies, zero visitor tracking, and full self-hosting support.
+
+## Core Pages
+
+- [Homepage](https://afficionado.app/): Overview, 2-step installation snippet, feature summary, trust & self-hosting guarantees, and FAQ.
+- [Documentation](https://afficionado.app/docs/): Complete setup guide, interactive live sandbox, `links.txt` format, `@directive` and `data-*` configuration reference, CSS styling, platform guides, CORS remote hosting, and troubleshooting (`?autolink_debug=1`).
+- [links.txt Generator](https://afficionado.app/generator/): Visual browser-based builder with Active/Paused toggles, per-rule notes, CSV/TSV/Google Sheets import with live preview, CSV export, live test sandbox, and copy-ready embed tag.
+- [Changelog](https://afficionado.app/changelog/): Release history from v1.0 through v1.5.
+- [Full LLM Reference](https://afficionado.app/llms-full.txt): Complete plain-Markdown technical documentation and directive reference in one file.
+
+## Script & Source
+
+- [Readable Source (`autolink.js`)](https://afficionado.app/autolink.js): Unminified, readable source code (~33 KB) available for inspection or self-hosting.
+- [Minified Production Script (`autolink.min.js`)](https://afficionado.app/autolink.min.js): Production build (~6 KB gzipped) served from `afficionado.app` or downloadable for self-hosting.
+
+## Community & Legal
+
+- [Feedback & Roadmap](https://feedback.afficionado.app/): Public feature voting board and bug tracker.
+- [Privacy Policy](https://afficionado.app/privacy/): Zero-cookie / zero-tracking guarantees for `autolink.min.js` and site privacy details.
+- [Terms of Service](https://afficionado.app/terms/): Usage terms for Afficionado.
+- Contact: hello@afficionado.app
