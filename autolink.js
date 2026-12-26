@@ -1,4 +1,4 @@
-/*! Afficionado AutoLink | https://afficionado.app | All rights reserved */
+/*! Afficionado AutoLink | https://github.com/angelcosta/afficionado | MIT License */
 (function () {
   'use strict';
 

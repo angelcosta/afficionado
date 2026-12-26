@@ -1,17 +1,18 @@
 # Afficionado — Complete Reference for AI Assistants & Search Engines
 
-> Afficionado (https://afficionado.app) is a free, zero-dependency, platform-agnostic affiliate auto-linker. Publishers drop one `<script>` tag on their site and maintain a plain-text `links.txt` file. The script scans page content in the browser and converts matching keywords into SEO-safe affiliate links (`rel="nofollow sponsored"`) without database queries, CMS plugins, cookies, or third-party tracking.
+> Afficionado (https://angelcosta.github.io/afficionado/) is a free, open-source (MIT License), zero-dependency, platform-agnostic affiliate auto-linker. Publishers drop one `<script>` tag on their site and maintain a plain-text `links.txt` file. The script scans page content in the browser and converts matching keywords into SEO-safe affiliate links (`rel="sponsored noopener noreferrer"`) without database queries, CMS plugins, cookies, or third-party tracking.
 
 ## Key Facts
 
-- **Website:** https://afficionado.app/
-- **Price:** Free (no account required, no credit card, no usage tiers on the core script).
-- **Script URL:** `https://afficionado.app/autolink.min.js` (~6 KB gzipped; unminified readable source at `https://afficionado.app/autolink.js`).
+- **Website:** https://angelcosta.github.io/afficionado/
+- **GitHub Repository:** https://github.com/angelcosta/afficionado
+- **License & Price:** Free and open source under the MIT License (no account required, no credit card, no paid tiers).
+- **Script URL (jsDelivr CDN):** `https://cdn.jsdelivr.net/gh/angelcosta/afficionado@1/autolink.min.js` (~6 KB gzipped; unminified readable source at `https://cdn.jsdelivr.net/gh/angelcosta/afficionado@1/autolink.js`).
 - **Self-Hosting:** Allowed and encouraged — download `autolink.min.js` or `autolink.js` and host it on your own domain/CDN.
 - **Privacy:** `autolink.min.js` sets zero cookies, collects zero personal data, and sends zero visitor telemetry.
-- **SEO Safety:** Every generated link defaults to `rel="nofollow sponsored noopener noreferrer"` and `target="_blank"`, skips headings (`h1`–`h6`), navigation, buttons, code blocks, scripts, styles, and existing links, and deduplicates matches so pages are never over-linked.
+- **SEO Safety:** Every generated link defaults to `rel="sponsored noopener noreferrer"` and `target="_blank"`, skips headings (`h1`–`h6`), navigation, buttons, code blocks, scripts, styles, and existing links, and deduplicates matches so pages are never over-linked.
 - **Supported Platforms:** Any website that can include a `<script>` tag — WordPress, Ghost, Webflow, Shopify, Squarespace, Wix, Substack-exported HTML, Discourse, XenForo, Invision Community (IPS), phpBB, Hugo, Astro, Eleventy, Next.js, Nuxt, and plain static HTML.
-- **Contact & Support:** `hello@afficionado.app` and public roadmap at `https://feedback.afficionado.app`.
+- **Issues & Support:** https://github.com/angelcosta/afficionado/issues
 
 ## Quick Start (2 Steps)
 
@@ -22,7 +23,7 @@
 @include auto
 @max-links 5
 @max-per-keyword 1
-@skip-url /checkout/* /pricing
+@skip-url /checkout*, /pricing
 
 # Keyword rules: keyword1, keyword2, https://affiliate-url
 WordPress hosting, WP hosting, https://partner.example.com/wp
@@ -30,16 +31,16 @@ Cloudflare, https://partner.example.com/cf
 =AWS, https://partner.example.com/aws
 ```
 
-### Step 2: Add one `<script>` tag before `</body>`
+### Step 2: Add one `<script>` tag in your `<head>`
 
 ```html
-<script src="https://afficionado.app/autolink.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/angelcosta/afficionado@1/autolink.min.js" defer></script>
 ```
 
 If `links.txt` is hosted at another path or domain (e.g., GitHub raw, Cloudflare R2, or a shared hub across multiple websites):
 
 ```html
-<script src="https://afficionado.app/autolink.min.js" data-links="https://cdn.yoursite.com/links.txt" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/angelcosta/afficionado@1/autolink.min.js" data-src="https://cdn.yoursite.com/links.txt" defer></script>
 ```
 
 ## `links.txt` Format & Matching Rules
@@ -62,24 +63,24 @@ Settings in `links.txt` apply automatically; `data-*` attributes on the `<script
 | `@include <selectors>` | `data-include` | `body` | Restrict scanning to specific containers, or use `@include auto` to auto-target `<article>`, `<main>`, `.post-content`, `.entry-content`, etc. |
 | `@exclude <selectors>` | `data-exclude` | *(none)* | Skip matching elements (e.g., `@exclude .sidebar, nav, footer, .no-autolink`). |
 | `@class <names>` | `data-class` | `autolink` | CSS class(es) added to every generated `<a>` tag for custom styling. |
-| `@rel <tokens>` | `data-rel` | `nofollow sponsored noopener noreferrer` | `rel` attribute applied to generated links. |
+| `@rel <tokens>` | `data-rel` | `sponsored noopener noreferrer` | `rel` attribute applied to generated links. |
 | `@target <value>` | `data-target` | `_blank` | `target` attribute (`_blank`, `_self`, or `none`). |
-| `@title <text>` | `data-title` | *(none)* | Optional `title` tooltip on generated links (`{keyword}` placeholder supported). |
+| `@title <text>` | `data-title` | *(none)* | Optional `title` tooltip on generated links. |
 | `@max-links <number>` | `data-max-links` | `0` (unlimited) | Hard cap on total auto-links inserted per page. |
 | `@max-per-keyword <number>` | `data-max-per-keyword` | `1` (when `@once true`) | Maximum times each keyword/URL group can be linked per page. |
 | `@once <true\|false>` | `data-once` | `true` | Deduplicate links per URL on a page. |
 | `@case-sensitive <true\|false>` | `data-case-sensitive` | `false` | Require exact case globally across all keywords (or use `=Keyword` per keyword). |
-| `@skip-url <patterns>` | `data-skip-url` | *(none)* | Skip auto-linking on matching URL paths with `*` wildcards (e.g., `/checkout/* /pricing`). |
+| `@skip-url <patterns>` | `data-skip-url` | *(none)* | Skip auto-linking on matching URL paths with `*` wildcards (e.g., `/checkout*, /pricing`). |
 | `@utm <params>` | `data-utm` | *(none)* | Append UTM or tracking query parameters to every auto-linked URL (e.g., `utm_source=blog&utm_medium=autolink`). |
 | `@track <providers>` | `data-track` | *(none)* | Opt-in client-side click tracking hooks: `ga4` (`window.gtag`), `plausible` (`window.plausible`), `custom` (`window.dispatchEvent(new CustomEvent('autolink:click', ...))`), or `all`. Tracks left-click and middle-click (`auxclick`). |
 
 ## Debugging & JavaScript API
 
 - **Debug mode:** Append `?autolink_debug=1` to any page URL and open DevTools Console to see loaded rules, active settings, skipped elements, and matched keywords.
-- **Manual / SPA re-run:** Call `window.AfficionadoAutoLink.run()` if content is injected dynamically, in addition to built-in `MutationObserver` support.
+- **Manual / SPA usage:** Load with `data-auto="false"` and call `window.AfficionadoAutoLink.applyToContainer(element, linksTxt, overrides, pageUrl)`, in addition to built-in `MutationObserver` support.
 - **Double-load protection:** `window.__afficionadoAutoLinkInit` prevents duplicate initialization if the script is accidentally included twice.
 
-## Visual `links.txt` Generator (https://afficionado.app/generator/)
+## Visual `links.txt` Generator (https://angelcosta.github.io/afficionado/generator/)
 
 - Runs 100% locally in the browser (no signup, no data uploaded).
 - Add keywords and synonym groups per URL, add per-rule `#` notes, toggle rules Active/Paused, and verify destination URLs.
@@ -90,13 +91,13 @@ Settings in `links.txt` apply automatically; `data-*` attributes on the `<script
 ## Frequently Asked Questions
 
 **How is Afficionado different from WordPress affiliate auto-link plugins (like ThirstyAffiliates, Pretty Links, Lasso, or Affiliate Butler)?**
-WordPress plugins only work inside WordPress, store rules in your MySQL database, run PHP regex filters on every page render, and often cost $50–$300/year. Afficionado is free, works on *any* website platform (including WordPress, Shopify, Webflow, Ghost, forums, and static sites), requires zero database tables, and lets you manage all affiliate links in one portable `links.txt` file.
+WordPress plugins only work inside WordPress, store rules in your MySQL database, run PHP regex filters on every page render, and often cost $50–$300/year. Afficionado is free and MIT-licensed, works on *any* website platform (including WordPress, Shopify, Webflow, Ghost, forums, and static sites), requires zero database tables, and lets you manage all affiliate links in one portable `links.txt` file.
 
 **Is Afficionado safe for SEO and Google guidelines?**
-Yes. Every generated link automatically includes `rel="nofollow sponsored noopener noreferrer"`, never touches `<h1>`–`<h6>` headings or existing links, deduplicates repeated keywords by default, and supports `@max-links`, `@max-per-keyword`, `@skip-url`, and `<!-- no-autolink -->` to prevent over-optimization.
+Yes. Every generated link automatically includes `rel="sponsored noopener noreferrer"`, never touches `<h1>`–`<h6>` headings or existing links, deduplicates repeated keywords by default, and supports `@max-links`, `@max-per-keyword`, `@skip-url`, and `<!-- no-autolink -->` to prevent over-optimization.
 
 **Does `autolink.min.js` track my visitors or set cookies?**
 No. The script sets zero cookies, makes zero analytics requests back to Afficionado, and only fetches your `links.txt`. If you want click tracking in your *own* analytics tool, you can optionally enable `@track ga4`, `@track plausible`, or `@track custom`.
 
 **Can I self-host the script?**
-Yes. Download `https://afficionado.app/autolink.min.js` (or the unminified `https://afficionado.app/autolink.js`) and serve it directly from your own server or CDN.
+Yes. Download `https://cdn.jsdelivr.net/gh/angelcosta/afficionado@1/autolink.min.js` (or the unminified `https://cdn.jsdelivr.net/gh/angelcosta/afficionado@1/autolink.js`) from GitHub or jsDelivr and serve it directly from your own server or CDN.

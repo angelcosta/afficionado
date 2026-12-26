@@ -1,15 +1,14 @@
 # Afficionado
 
-Platform-agnostic automatic affiliate linker powered by a single `<script>` tag and a plain `links.txt` file.
+Free, open-source, platform-agnostic automatic affiliate linker powered by a single `<script>` tag and a plain `links.txt` file. Licensed under the [MIT License](LICENSE).
 
-- **Website:** https://afficionado.app/
-- **Documentation & Live Sandbox:** https://afficionado.app/docs/
-- **links.txt Generator:** https://afficionado.app/generator/
-- **Changelog:** https://afficionado.app/changelog/
-- **Feedback & Bug Reports:** https://feedback.afficionado.app
-- **Contact:** hello@afficionado.app
-- **Script (minified):** https://afficionado.app/autolink.min.js
-- **Script (source):** https://afficionado.app/autolink.js
+- **Website:** https://angelcosta.github.io/afficionado/
+- **Documentation & Live Sandbox:** https://angelcosta.github.io/afficionado/docs/
+- **links.txt Generator:** https://angelcosta.github.io/afficionado/generator/
+- **Changelog:** https://angelcosta.github.io/afficionado/changelog/
+- **Issues & Feature Requests:** https://github.com/angelcosta/afficionado/issues
+- **CDN Script (minified, v1.x via jsDelivr):** `https://cdn.jsdelivr.net/gh/angelcosta/afficionado@1/autolink.min.js`
+- **CDN Script (source via jsDelivr):** `https://cdn.jsdelivr.net/gh/angelcosta/afficionado@1/autolink.js`
 
 ---
 
@@ -32,8 +31,10 @@ WordPress hosting, WP hosting, managed WordPress, https://example.com/wp-hosting
 ### 2. Add one `<script>` tag in your `<head>`
 
 ```html
-<script src="https://afficionado.app/autolink.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/angelcosta/afficionado@1/autolink.min.js" defer></script>
 ```
+
+> **Tip:** `@1` automatically receives non-breaking v1.x bug fixes and updates via jsDelivr. If you prefer an immutable release, pin an exact tag such as `@v1.6.0` — or download [`autolink.min.js`](autolink.min.js) and self-host it directly on your own server.
 
 ---
 
@@ -85,7 +86,7 @@ Append `?autolink_debug=1` to any page URL to highlight all auto-linked words on
 - Automatically skips `h1`–`h6`, `nav`, `header`, `footer`, `aside`, ARIA landmarks (`navigation`, `banner`, `contentinfo`, `menu`, `menubar`), existing `<a>` links, `code`, `pre`, form inputs/labels/buttons, and `contenteditable`.
 - Opt out individual elements with `data-no-autolink` or `class="no-autolink"`, or wrap Markdown/CMS sections in `<!-- no-autolink --> ... <!-- /no-autolink -->` comments.
 - Avoid bare `@exclude div` (since most pages wrap main content in container `<div>`s); use `@include auto`, specific selectors like `div.card`, or an allowlist like `@include p, li`.
-- **Zero tracking & self-hostable:** `autolink.min.js` sets no cookies and sends no telemetry. You can audit `autolink.js` or download `autolink.min.js` and host it directly on your own server.
+- **Zero tracking & self-hostable:** `autolink.min.js` sets no cookies and sends no telemetry. You can audit [`autolink.js`](autolink.js) or download [`autolink.min.js`](autolink.min.js) and host it directly on your own server.
 
 ## Remote & Multi-Site Hosting
 
@@ -93,7 +94,7 @@ Host one `links.txt` file on any CORS-enabled host (GitHub Raw, GitHub Gist raw,
 
 ```html
 <script
-  src="https://afficionado.app/autolink.min.js"
+  src="https://cdn.jsdelivr.net/gh/angelcosta/afficionado@1/autolink.min.js"
   data-src="https://gist.githubusercontent.com/USER/GIST_ID/raw/links.txt"
   defer
 ></script>
@@ -111,22 +112,25 @@ window.AfficionadoAutoLink.applyToContainer(element, linksTxt, overrides, pageUr
 
 ```text
 .
-├── index.html          # Landing page (https://afficionado.app/)
+├── index.html          # Landing page (https://angelcosta.github.io/afficionado/)
 ├── docs/
-│   └── index.html      # Full documentation & live sandbox (https://afficionado.app/docs/)
+│   └── index.html      # Full documentation & live sandbox
 ├── generator/
-│   └── index.html      # Visual links.txt & CSV/Sheets builder (https://afficionado.app/generator/)
+│   └── index.html      # Visual links.txt & CSV/Sheets builder
 ├── changelog/
-│   └── index.html      # Public release history (https://afficionado.app/changelog/)
+│   └── index.html      # Public release history
 ├── privacy/
-│   └── index.html      # Privacy Policy (https://afficionado.app/privacy/)
+│   └── index.html      # Privacy Policy
 ├── terms/
-│   └── index.html      # Terms of Service (https://afficionado.app/terms/)
+│   └── index.html      # Terms of Use
 ├── autolink.js         # Readable source script
 ├── autolink.min.js     # Minified production script
-├── _headers            # Cache-Control headers for Cloudflare Pages / Netlify
-├── ads.txt
+├── LICENSE             # MIT License
 ├── logo.png
 ├── robots.txt
 └── sitemap.xml
 ```
+
+## License
+
+Released under the [MIT License](LICENSE). Free for personal and commercial use.

@@ -1,5 +1,5 @@
 # Afficionado robots.txt — Search engines & AI search crawlers welcome
-# LLM-friendly index: https://afficionado.app/llms.txt
+# LLM-friendly index: https://angelcosta.github.io/afficionado/llms.txt
 
 User-agent: *
 Allow: /
@@ -28,4 +28,4 @@ Allow: /
 User-agent: Applebot
 Allow: /
 
-Sitemap: https://afficionado.app/sitemap.xml
+Sitemap: https://angelcosta.github.io/afficionado/sitemap.xml
